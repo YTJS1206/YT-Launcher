@@ -917,10 +917,18 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         _ = LoadInstancesAsync();
     }
 
+    /// <summary>当前页面索引（0 启动、1 版本、2 实例、3 模组、4 下载、5 服务器、6 设置）。</summary>
+    public int CurrentPage => _page;
+
+    /// <summary>页面切换事件：窗口按它在懒加载的页面之间切换。</summary>
+    public event Action<int>? PageChanged;
+
     private void SetPage(int page)
     {
         if (_page == page) return;
         _page = page;
+        OnPropertyChanged(nameof(CurrentPage));
+        PageChanged?.Invoke(page);
         OnPropertyChanged(nameof(IsHomePage));
         OnPropertyChanged(nameof(IsVersionsPage));
         OnPropertyChanged(nameof(IsInstancesPage));

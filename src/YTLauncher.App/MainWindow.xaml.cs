@@ -23,6 +23,9 @@ public partial class MainWindow : Window
         DataContext = _vm;
         ApplyWindowSize();
 
+        // 页面切换统一由 ViewModel 驱动（导航栏、命令、其他页面里的跳转都走这里）
+        _vm.PageChanged += index => Dispatcher.Invoke(() => ShowPage(index));
+
         Loaded += async (_, _) =>
         {
             Animations.FadeSlideIn(RootGrid, 6, 200);
@@ -83,54 +86,19 @@ public partial class MainWindow : Window
         if (animate) Animations.PageIn(page);
     }
 
-    private void OnNavHome(object sender, RoutedEventArgs e)
-    {
-        if (_currentPage == 0) return;
-        _vm.ShowHomePage();
-        ShowPage(0);
-    }
+    private void OnNavHome(object sender, RoutedEventArgs e) => _vm.ShowHomePage();
 
-    private void OnNavVersions(object sender, RoutedEventArgs e)
-    {
-        if (_currentPage == 1) return;
-        _vm.ShowVersionsPage();
-        ShowPage(1);
-    }
+    private void OnNavVersions(object sender, RoutedEventArgs e) => _vm.ShowVersionsPage();
 
-    private void OnNavInstances(object sender, RoutedEventArgs e)
-    {
-        if (_currentPage == 2) return;
-        _vm.ShowInstancesPage();
-        ShowPage(2);
-    }
+    private void OnNavInstances(object sender, RoutedEventArgs e) => _vm.ShowInstancesPage();
 
-    private void OnNavMods(object sender, RoutedEventArgs e)
-    {
-        if (_currentPage == 3) return;
-        _vm.ShowModsPage();
-        ShowPage(3);
-    }
+    private void OnNavMods(object sender, RoutedEventArgs e) => _vm.ShowModsPage();
 
-    private void OnNavDownload(object sender, RoutedEventArgs e)
-    {
-        if (_currentPage == 4) return;
-        _vm.ShowDownloadPage();
-        ShowPage(4);
-    }
+    private void OnNavDownload(object sender, RoutedEventArgs e) => _vm.ShowDownloadPage();
 
-    private void OnNavServers(object sender, RoutedEventArgs e)
-    {
-        if (_currentPage == 5) return;
-        _vm.ShowServersPage();
-        ShowPage(5);
-    }
+    private void OnNavServers(object sender, RoutedEventArgs e) => _vm.ShowServersPage();
 
-    private void OnNavSettings(object sender, RoutedEventArgs e)
-    {
-        if (_currentPage == 6) return;
-        _vm.ShowSettingsPage();
-        ShowPage(6);
-    }
+    private void OnNavSettings(object sender, RoutedEventArgs e) => _vm.ShowSettingsPage();
 
     private void OnQuickVersion(object sender, RoutedEventArgs e)
     {
@@ -138,7 +106,6 @@ public partial class MainWindow : Window
 
         _vm.SelectedVersion = item;
         _vm.ShowVersionsPage();
-        ShowPage(1);
     }
 
     // ---------- 窗口操作 ----------
