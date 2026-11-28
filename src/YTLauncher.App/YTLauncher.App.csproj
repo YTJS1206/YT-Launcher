@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>YTLauncher</AssemblyName>
+    <RootNamespace>YTLauncher.App</RootNamespace>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <!-- 允许在 Linux/macOS 上编译，Windows 上运行 -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Version>0.5.0-beta.13</Version>
+    <Product>YT Launcher</Product>
+    <Company>YTLauncher</Company>
+    <Description>YT Launcher 我的世界启动器</Description>
+    <FileVersion>0.5.0.0</FileVersion>
+    <AssemblyTitle>YT Launcher</AssemblyTitle>
+    <!-- 只带英文资源，省掉一堆卫星程序集 -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- 装了更高版本的桌面运行时（9/10）也能跑 -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\logo-wide.png" />
+    <Resource Include="Assets\logo-64.png" />
+    <Resource Include="Assets\bg-1.jpg" />
+    <Resource Include="Assets\bg-2.jpg" />
+    <Resource Include="Assets\bg-3.jpg" />
+    <Resource Include="Assets\icon-vanilla.png" />
+    <Resource Include="Assets\icon-snapshot.png" />
+    <Resource Include="Assets\icon-fabric.png" />
+    <Resource Include="Assets\icon-forge.png" />
+    <Resource Include="Assets\icon-neoforge.png" />
+    <Resource Include="Assets\icon-quilt.png" />
+    <Resource Include="Assets\icon-modpack.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../YTLauncher.Core/YTLauncher.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,123 @@
+[
+  {
+    "name": "\u65E0\u89C4\u5219 \u2192 \u5141\u8BB8",
+    "os": "windows",
+    "arch": "x86_64",
+    "rules": [],
+    "expected": true
+  },
+  {
+    "name": "allow \u5168\u653E\u884C",
+    "os": "windows",
+    "arch": "x86_64",
+    "rules": [
+      {
+        "Action": "allow",
+        "Os": null,
+        "Features": null
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "allow \u4EC5 windows \u2192 windows \u5141\u8BB8",
+    "os": "windows",
+    "arch": "x86_64",
+    "rules": [
+      {
+        "Action": "allow",
+        "Os": {
+          "Name": "windows",
+          "Arch": null,
+          "Version": null
+        },
+        "Features": null
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "allow \u4EC5 windows \u2192 linux \u62D2\u7EDD",
+    "os": "linux",
+    "arch": "arm64",
+    "rules": [
+      {
+        "Action": "allow",
+        "Os": {
+          "Name": "windows",
+          "Arch": null,
+          "Version": null
+        },
+        "Features": null
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "allow \u540E disallow \u2192 \u62D2\u7EDD",
+    "os": "windows",
+    "arch": "x86_64",
+    "rules": [
+      {
+        "Action": "allow",
+        "Os": null,
+        "Features": null
+      },
+      {
+        "Action": "disallow",
+        "Os": null,
+        "Features": null
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "\u53EA\u6709 disallow \u4E14\u4E0D\u5339\u914D \u2192 \u9ED8\u8BA4\u62D2\u7EDD",
+    "os": "windows",
+    "arch": "x86_64",
+    "rules": [
+      {
+        "Action": "disallow",
+        "Os": {
+          "Name": "osx",
+          "Arch": null,
+          "Version": null
+        },
+        "Features": null
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "arch \u89C4\u5219 arm64 \u2192 windows x64 \u62D2\u7EDD",
+    "os": "windows",
+    "arch": "x86_64",
+    "rules": [
+      {
+        "Action": "allow",
+        "Os": {
+          "Name": null,
+          "Arch": "arm64",
+          "Version": null
+        },
+        "Features": null
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "feature \u4E0D\u652F\u6301 \u2192 \u62D2\u7EDD",
+    "os": "windows",
+    "arch": "x86_64",
+    "rules": [
+      {
+        "Action": "allow",
+        "Os": null,
+        "Features": {
+          "has_custom_resolution": true
+        }
+      }
+    ],
+    "expected": false
+  }
+]

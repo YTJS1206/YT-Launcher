@@ -1,0 +1,22 @@
+[
+  {
+    "template": "--username ${auth_player_name}",
+    "expected": "--username Steve",
+    "actual": "--username Steve"
+  },
+  {
+    "template": "--gameDir ${game_directory}",
+    "expected": "--gameDir C:\\Users\\a b\\.minecraft",
+    "actual": "--gameDir C:\\Users\\a b\\.minecraft"
+  },
+  {
+    "template": "--x ${unknown_var}",
+    "expected": "--x ",
+    "actual": "--x "
+  },
+  {
+    "template": "--version ${version_name} --demo",
+    "expected": "--version 1.20.1 --demo",
+    "actual": "--version 1.20.1 --demo"
+  }
+]

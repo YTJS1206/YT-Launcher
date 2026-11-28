@@ -1,0 +1,7 @@
+{
+  "org.lwjgl:lwjgl:3.3.1": "org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1.jar",
+  "org.lwjgl:lwjgl:3.3.1:natives-windows": "org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-windows.jar",
+  "net.minecraftforge:forge:1.20.1-47.4.28": "net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28.jar",
+  "net.fabricmc:fabric-loader:0.20.1": "net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+  "com.example:mod:1.0:zip": "com/example/mod/1.0/mod-1.0-zip.jar"
+}

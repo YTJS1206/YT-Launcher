@@ -1,0 +1,16 @@
+{
+  "expected": {
+    "id": "fabric-loader-0.20.1-1.20.1",
+    "clientVersionId": "1.20.1",
+    "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+    "libraryOrder": [
+      "com.mojang:brigadier:1.1.8",
+      "org.lwjgl:lwjgl:3.3.4",
+      "com.google:guava:31.1",
+      "net.fabricmc:fabric-loader:0.20.1"
+    ],
+    "gameArgCount": 1,
+    "jvmArgCount": 2,
+    "assetIndex": "5"
+  }
+}

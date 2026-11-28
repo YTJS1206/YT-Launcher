@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Windows 上可用 `dotnet build` 重新编译引导程序；
+       Linux 上我们用 Mono 的 mcs 编译（见 README）。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>YTLauncher</AssemblyName>
+    <RootNamespace>YTLauncher.Boot</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <Company>YTLauncher</Company>
+    <Product>YT Launcher</Product>
+    <Description>YT Launcher 引导程序</Description>
+    <Version>0.4.0-beta.1</Version>
+    <FileVersion>0.5.0.0</FileVersion>
+    <AssemblyVersion>0.5.0.0</AssemblyVersion>
+    <ApplicationIcon>../src/YTLauncher.App/Assets/app.ico</ApplicationIcon>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Launcher.cs" />
+    <Compile Include="AssemblyInfo.cs" />
+    <EmbeddedResource Include="App-x64.exe" LogicalName="YTLauncher.App.exe" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
