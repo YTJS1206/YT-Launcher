@@ -66,10 +66,10 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="58" Height="58" CornerRadius="14"
-                            Background="{DynamicResource AccentSoftBrush}" Margin="0,0,16,0">
+                    <Border Width="66" Height="66" CornerRadius="16"
+                            Background="{DynamicResource AccentSoftBrush}" Margin="0,0,18,0">
                         <Grid>
-                            <Image Source="{Binding HeroIconSource}" Width="42" Height="42"
+                            <Image Source="{Binding HeroIconSource}" Width="46" Height="46"
                                    RenderOptions.BitmapScalingMode="HighQuality" />
                             <TextBlock Text="?" FontSize="22" FontWeight="SemiBold"
                                        Foreground="{DynamicResource AccentBrush}"
@@ -80,7 +80,7 @@
 
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding HeroVersionId}" FontSize="21" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding HeroVersionId}" FontSize="24" FontWeight="Bold"
                                        TextTrimming="CharacterEllipsis" MaxWidth="320" />
                             <Border Style="{StaticResource Badge}" Margin="10,0,0,0">
                                 <TextBlock Text="{Binding LastVersionStatus}" FontSize="10.5"
@@ -104,7 +104,7 @@
                             Command="{Binding GoVersionsCommand}" Padding="26,13"
                             Visibility="{Binding HasNoSelectedVersion, Converter={StaticResource BoolToVis}}" />
                     <Button Content="启动游戏" Style="{StaticResource PrimaryButton}"
-                            Command="{Binding LaunchCommand}" Padding="36,13" FontSize="14"
+                            Command="{Binding LaunchCommand}" Padding="34,13" FontSize="14.5"
                             Visibility="{Binding HasNoSelectedVersion, Converter={StaticResource InverseBoolToVis}}" />
                 </StackPanel>
             </Grid>

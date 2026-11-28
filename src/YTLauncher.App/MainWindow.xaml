@@ -101,9 +101,8 @@
         <Grid Grid.Row="0">
             <Grid.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#0B5BCB" Offset="0" />
-                    <GradientStop Color="#1370F3" Offset="0.55" />
-                    <GradientStop Color="#4890F5" Offset="1" />
+                    <GradientStop Color="#2F6BFF" Offset="0" />
+                    <GradientStop Color="#4A82FF" Offset="1" />
                 </LinearGradientBrush>
             </Grid.Background>
 
@@ -112,7 +111,8 @@
                        RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock Text="YT Launcher" Foreground="White" FontSize="13.5" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="8,0,6,0" />
-                <Border CornerRadius="2" Background="#22FFFFFF" Padding="5,1" VerticalAlignment="Center">
+                <Border CornerRadius="9" BorderBrush="#55FFFFFF" BorderThickness="1"
+                        Padding="7,1" VerticalAlignment="Center">
                     <TextBlock Text="{Binding AppVersion}" Foreground="#EAF2FF" FontSize="10" />
                 </Border>
             </StackPanel>
@@ -152,12 +152,13 @@
         </Grid>
 
         <!-- ================= 内容区（页面按需创建，切换不重建） ================= -->
-        <Border Grid.Row="1" Margin="10,8,10,10" Background="{DynamicResource PanelBrush}" CornerRadius="5">
+        <Border Grid.Row="1" Margin="12,10,12,12" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="10">
             <Border.Effect>
-                <DropShadowEffect Color="#000000" Opacity="0.06" BlurRadius="6"
+                <DropShadowEffect Color="#0F172A" Opacity="0.05" BlurRadius="10"
                                   ShadowDepth="1" Direction="270" />
             </Border.Effect>
-            <Grid x:Name="PageHost" Margin="16,14,16,12" ClipToBounds="True" />
+            <Grid x:Name="PageHost" Margin="22,18,22,16" ClipToBounds="True" />
         </Border>
     </Grid>
 </Window>
