@@ -38,4 +38,12 @@ public partial class HomeView : UserControl
         menu.PlacementTarget = button;
         menu.IsOpen = true;
     }
+
+    /// <summary>点最近版本：选中它并跳到版本页查看详情。</summary>
+    private void OnRecentVersionClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: VersionItem item } || DataContext is not MainViewModel vm) return;
+        vm.SelectedVersion = item;
+        vm.ShowVersionsPage();
+    }
 }

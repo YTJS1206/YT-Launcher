@@ -56,7 +56,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -76,7 +77,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#E81123" />
+                                <Setter TargetName="Bd" Property="Background" Value="#E5484D" />
+                                <Setter Property="Foreground" Value="White" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -98,22 +100,17 @@
         </Grid.RowDefinitions>
 
         <!-- ================= 标题栏 ================= -->
-        <Grid Grid.Row="0">
-            <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#2F6BFF" Offset="0" />
-                    <GradientStop Color="#4A82FF" Offset="1" />
-                </LinearGradientBrush>
-            </Grid.Background>
+        <Grid Grid.Row="0" Background="{DynamicResource PanelBrush}">
+            <Border VerticalAlignment="Bottom" Height="1" Background="{DynamicResource BorderBrush2}" />
 
             <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
                 <Image Source="Assets/logo-ytl-96.png" Width="24" Height="24"
                        RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock Text="YT Launcher" Foreground="White" FontSize="13.5" FontWeight="SemiBold"
+                <TextBlock Text="YT Launcher" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="8,0,6,0" />
-                <Border CornerRadius="9" BorderBrush="#55FFFFFF" BorderThickness="1"
-                        Padding="7,1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding AppVersion}" Foreground="#EAF2FF" FontSize="10" />
+                <Border CornerRadius="9" BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1"
+                        Background="{DynamicResource HoverBrush}" Padding="7,1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AppVersion}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" />
                 </Border>
             </StackPanel>
 
