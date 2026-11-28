@@ -210,11 +210,27 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
     public bool IsLoggedIn => _accountName != "未登录";
 
+    private string _accountTypeText = "";
+    /// <summary>当前账号类型：正版 / 第三方验证 / 离线。</summary>
+    public string AccountTypeText
+    {
+        get => _accountTypeText;
+        private set => Set(ref _accountTypeText, value);
+    }
+
+    private static string AccountTypeLabel(AuthResult auth) => auth.UserType switch
+    {
+        "msa" => "正版",
+        "mojang" => "第三方验证",
+        _ => "离线"
+    };
+
     /// <summary>切换已登录的账号（令牌只在内存里，重启要重新登录）。</summary>
     public void SwitchAccount(AuthResult account)
     {
         _auth = account;
         AccountName = account.PlayerName;
+        AccountTypeText = AccountTypeLabel(account);
         Status = $"已切换到 {account.PlayerName}";
         AppendLog($"切换账号：{account.PlayerName}");
     }
@@ -1263,6 +1279,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     {
         _auth = auth;
         AccountName = auth.PlayerName;
+        AccountTypeText = AccountTypeLabel(auth);
         Status = $"已登录：{auth.PlayerName}（{methodLabel}）";
 
         // 只有微软正版账号才去拉皮肤，离线和第三方验证没有 Mojang 接口权限

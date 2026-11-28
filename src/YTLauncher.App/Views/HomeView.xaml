@@ -42,9 +42,17 @@
                 </Border>
 
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding AccountName}" FontSize="13.5" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding AccountName}" FontSize="13.5" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <Border Style="{StaticResource Badge}" Margin="8,0,0,0"
+                                Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding AccountTypeText}" FontSize="10"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                    </StackPanel>
                     <TextBlock Text="登录后可启动正版游戏；离线登录不需要网络" FontSize="11"
-                               Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
+                               Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
