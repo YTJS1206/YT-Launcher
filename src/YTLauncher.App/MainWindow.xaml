@@ -14,13 +14,14 @@
 
     <Window.Resources>
         <!-- 标题栏导航图标（实心，PCL 风格） -->
-        <Geometry x:Key="IconPlay">M3,2 L13,8 L3,14 Z</Geometry>
-        <Geometry x:Key="IconVersions">M2,3 H14 V5 H2 Z M2,7 H14 V9 H2 Z M2,11 H14 V13 H2 Z</Geometry>
-        <Geometry x:Key="IconDownload">M7,2 H9 V8 H12 L8,12 L4,8 H7 Z M3,13 H13 V15 H3 Z</Geometry>
-        <Geometry x:Key="IconInstance">M2,5 L8,2 L14,5 L14,11 L8,14 L2,11 Z</Geometry>
-        <Geometry x:Key="IconMods">M2,2 H7 V7 H2 Z M9,2 H14 V7 H9 Z M2,9 H7 V14 H2 Z M9,9 H14 V14 H9 Z</Geometry>
-        <Geometry x:Key="IconServer">M2,3 H14 V7 H2 Z M2,9 H14 V13 H2 Z</Geometry>
-        <Geometry x:Key="IconSettings">M8,1 L9.5,3.5 L12.5,3 L12,6 L14.5,8 L12,10 L12.5,13 L9.5,12.5 L8,15 L6.5,12.5 L3.5,13 L4,10 L1.5,8 L4,6 L3.5,3 L6.5,3.5 Z</Geometry>
+        <!-- 线性图标（24×24 视图，描边，替代原来的实心色块） -->
+        <Geometry x:Key="IconPlay">M8,5 L19,12 L8,19 Z</Geometry>
+        <Geometry x:Key="IconVersions">M12,3 L21,7.5 L12,12 L3,7.5 Z M3,12 L12,16.5 L21,12 M3,16.5 L12,21 L21,16.5</Geometry>
+        <Geometry x:Key="IconDownload">M12,3.5 V15 M7,10.5 L12,15.5 L17,10.5 M4,20 H20</Geometry>
+        <Geometry x:Key="IconInstance">M21,8 L12,3 L3,8 V16 L12,21 L21,16 Z M3,8 L12,13 L21,8 M12,13 V21</Geometry>
+        <Geometry x:Key="IconMods">M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z</Geometry>
+        <Geometry x:Key="IconServer">M4,4 H20 V9 H4 Z M4,15 H20 V20 H4 Z M8,6.5 H8.3 M8,17.5 H8.3 M12,6.5 H12.3 M12,17.5 H12.3</Geometry>
+        <Geometry x:Key="IconSettings">M4,7 H20 M4,12 H20 M4,17 H20 M9,4.6 V9.4 M15,9.6 V14.4 M8,14.6 V19.4</Geometry>
         <Geometry x:Key="IconWinMin">M2,7 H14 V9 H2 Z</Geometry>
         <Geometry x:Key="IconWinMax">M2,2 H14 V14 H2 Z</Geometry>
         <Geometry x:Key="IconWinClose">M3,3 L13,13 M13,3 L3,13</Geometry>

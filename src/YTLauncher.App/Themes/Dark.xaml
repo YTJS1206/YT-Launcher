@@ -199,7 +199,10 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Path x:Name="Ico" Grid.Column="0" Data="{TemplateBinding Tag}"
-                                  Width="14" Height="14" Stretch="Uniform" Fill="{TemplateBinding Foreground}"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Fill="Transparent"
                                   VerticalAlignment="Center" Margin="0,0,7,0" />
                             <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
                         </Grid>
@@ -631,6 +634,58 @@
         </Setter>
     </Style>
 
+    <Style TargetType="Slider">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid VerticalAlignment="Center">
+                        <Border Height="6" CornerRadius="3" Background="{DynamicResource AccentSoftBrush}" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="6" CornerRadius="3"
+                                                    Background="{DynamicResource AccentBrush}" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False" Opacity="0">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="Transparent" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="16" Height="16">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid>
+                                                <Border CornerRadius="8" Background="White" />
+                                                <Border CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}"
+                                                        BorderThickness="2" />
+                                                <Border CornerRadius="8" Margin="-4">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#2F6BFF" Opacity="0.20"
+                                                                          BlurRadius="8" ShadowDepth="1" Direction="270" />
+                                                    </Border.Effect>
+                                                </Border>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="ProgressBar">
         <Setter Property="Height" Value="6" />
         <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
