@@ -121,26 +121,38 @@
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
                 <RadioButton Content="启动" Style="{StaticResource TitleNav}" Tag="{StaticResource IconPlay}"
                              IsChecked="{Binding IsHomePage, Mode=OneWay}" Click="OnNavHome" />
-                <RadioButton Content="版本" Style="{StaticResource TitleNav}" Tag="{StaticResource IconVersions}"
-                             IsChecked="{Binding IsVersionsPage, Mode=OneWay}" Click="OnNavVersions" />
+
                 <RadioButton Content="下载" Style="{StaticResource TitleNav}" Tag="{StaticResource IconDownload}"
                              IsChecked="{Binding IsDownloadPage, Mode=OneWay}" Click="OnNavDownload" />
                 <RadioButton Content="实例" Style="{StaticResource TitleNav}" Tag="{StaticResource IconInstance}"
                              IsChecked="{Binding IsInstancesPage, Mode=OneWay}" Click="OnNavInstances" />
 
-                <RadioButton Content="服务器" Style="{StaticResource TitleNav}" Tag="{StaticResource IconServer}"
-                             IsChecked="{Binding IsServersPage, Mode=OneWay}" Click="OnNavServers" />
-                <RadioButton Content="工具" Style="{StaticResource TitleNav}" Tag="{StaticResource IconTools}"
-                             IsChecked="{Binding IsToolsPage, Mode=OneWay}" Click="OnNavTools" />
+
                 <RadioButton Content="设置" Style="{StaticResource TitleNav}" Tag="{StaticResource IconSettings}"
                              IsChecked="{Binding IsSettingsPage, Mode=OneWay}" Click="OnNavSettings" />
+                <RadioButton Content="工具" Style="{StaticResource TitleNav}" Tag="{StaticResource IconTools}"
+                             IsChecked="{Binding IsToolsPage, Mode=OneWay}" Click="OnNavTools" />
             </StackPanel>
 
             <!-- 右：账号 + 窗口按钮 -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                         Margin="0,0,10,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                
+
+                <Button Style="{StaticResource TitleBarButton}" Width="Auto" Height="28" Padding="5,0"
+                        Margin="0,0,8,0" Click="OnTitleAccountClick" ToolTip="账号：点击登录或切换">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="24" Height="24" CornerRadius="12"
+                                Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AccountInitial}" FontSize="11.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding AccountName}" FontSize="12" Margin="7,0,3,0"
+                                   VerticalAlignment="Center" MaxWidth="110"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
 
                 <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMin}"
                         Click="OnMinimizeClick" ToolTip="最小化" />

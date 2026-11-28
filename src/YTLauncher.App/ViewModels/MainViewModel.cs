@@ -104,6 +104,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         BackupSavesCommand = new RelayCommand(BackupSavesAsync, onError: HandleCommandError);
         CleanCacheCommand = new RelayCommand(CleanCacheAsync, onError: HandleCommandError);
         AnalyzeLogsCommand = new RelayCommand(AnalyzeLogsAsync, onError: HandleCommandError);
+        ShowServersCommand = new RelayCommand(() => { ShowServersPage(); return Task.CompletedTask; }, onError: HandleCommandError);
         ShowDownloadVersionsCommand = new RelayCommand(() => { SetDownloadCategory("game"); ShowDownloadPage(); return Task.CompletedTask; }, onError: HandleCommandError);
         ResetFiltersCommand = new RelayCommand(() => { ResetDownloadFilters(); return Task.CompletedTask; }, onError: HandleCommandError);
         RefreshInstancesCommand = new RelayCommand(LoadInstancesAsync, onError: HandleCommandError);
@@ -208,6 +209,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public ICommand CleanCacheCommand { get; }
     public ICommand AnalyzeLogsCommand { get; }
     public ICommand ShowDownloadVersionsCommand { get; }
+    public ICommand ShowServersCommand { get; }
     public ICommand OpenModsFolderCommand { get; }
 
     // ---------- 状态 ----------

@@ -155,8 +155,7 @@
 
                     <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,14,0,12" />
 
-                    <Button Content="启动游戏" Style="{StaticResource PrimaryButton}" Padding="16,9"
-                            Command="{Binding LaunchCommand}" Margin="0,0,0,8" />
+
                     <Button Content="检查文件" Style="{StaticResource GhostButton}" Padding="16,7"
                             Command="{Binding CheckFilesCommand}" Margin="0,0,0,6" />
                     <Button Content="打开目录" Style="{StaticResource GhostButton}" Padding="16,7"

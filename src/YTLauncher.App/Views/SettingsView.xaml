@@ -31,11 +31,29 @@
             <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </DockPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8" VerticalAlignment="Top">
+                <StackPanel>
+                    <RadioButton Content="启动" Style="{StaticResource NavButton}" IsChecked="True"
+                                 Click="OnNavSectionStart" />
+                    <RadioButton Content="Java" Style="{StaticResource NavButton}" Click="OnNavSectionJava" />
+                    <RadioButton Content="外观与皮肤" Style="{StaticResource NavButton}" Click="OnNavSectionUi" />
+                    <RadioButton Content="下载与账号" Style="{StaticResource NavButton}" Click="OnNavSectionDownload" />
+                    <RadioButton Content="启动参数" Style="{StaticResource NavButton}" Click="OnNavSectionAdvanced" />
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer x:Name="SettingsScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto">
             <StackPanel MaxWidth="720" HorizontalAlignment="Left">
 
                 <!-- 启动 -->
-                <Border Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
+                <Border x:Name="SecStart" Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="启动" Style="{StaticResource SectionTitle}" />
 
@@ -91,7 +109,7 @@
                 </Border>
 
                 <!-- Java -->
-                <Border Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
+                <Border x:Name="SecJava" Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="Java" Style="{StaticResource SectionTitle}" />
 
@@ -126,7 +144,7 @@
                 </Border>
 
                 <!-- 外观 -->
-                <Border Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
+                <Border x:Name="SecUi" Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="外观" Style="{StaticResource SectionTitle}" />
 
@@ -205,7 +223,7 @@
                 </Border>
 
                 <!-- 下载与账号 -->
-                <Border Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
+                <Border x:Name="SecDownload" Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="下载与账号" Style="{StaticResource SectionTitle}" />
 
@@ -235,7 +253,7 @@
                 </Border>
 
                 <!-- 皮肤 -->
-                <Border Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
+                <Border x:Name="SecSkin" Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="皮肤" Style="{StaticResource SectionTitle}" />
 
@@ -263,7 +281,7 @@
                 </Border>
 
                 <!-- 启动参数 -->
-                <Border Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
+                <Border x:Name="SecAdvanced" Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="启动参数" Style="{StaticResource SectionTitle}" />
 
@@ -281,6 +299,7 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-        </ScrollViewer>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

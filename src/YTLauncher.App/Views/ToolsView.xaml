@@ -41,6 +41,8 @@
                                 Margin="0,0,8,8" Command="{Binding CleanCacheCommand}" />
                         <Button Content="导出启动器日志" Style="{StaticResource GhostButton}"
                                 Margin="0,0,8,8" Command="{Binding ExportLogCommand}" />
+                        <Button Content="服务器列表" Style="{StaticResource GhostButton}"
+                                Margin="0,0,8,8" Command="{Binding ShowServersCommand}" />
                     </WrapPanel>
 
                     <Border Background="{DynamicResource HoverBrush}" CornerRadius="8" Padding="12,10">

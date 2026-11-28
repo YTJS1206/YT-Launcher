@@ -54,6 +54,15 @@ public partial class SettingsView : UserControl
 
     private async void OnResetSkin(object sender, RoutedEventArgs e) => await Vm.ResetSkinAsync();
 
+    /// <summary>左侧分类：跳到对应分区。</summary>
+    private void ScrollTo(FrameworkElement section) => section.BringIntoView();
+
+    private void OnNavSectionStart(object sender, RoutedEventArgs e) => ScrollTo(SecStart);
+    private void OnNavSectionJava(object sender, RoutedEventArgs e) => ScrollTo(SecJava);
+    private void OnNavSectionUi(object sender, RoutedEventArgs e) => ScrollTo(SecUi);
+    private void OnNavSectionDownload(object sender, RoutedEventArgs e) => ScrollTo(SecDownload);
+    private void OnNavSectionAdvanced(object sender, RoutedEventArgs e) => ScrollTo(SecAdvanced);
+
     private void OnBrowseJava(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog

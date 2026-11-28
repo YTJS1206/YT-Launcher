@@ -101,6 +101,43 @@ public partial class MainWindow : Window
 
     private void OnNavTools(object sender, RoutedEventArgs e) => _vm.ShowToolsPage();
 
+    /// <summary>标题栏账号头像：点一下弹登录/切换菜单。</summary>
+    private void OnTitleAccountClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement element) return;
+
+        var menu = new ContextMenu();
+
+        if (!_vm.IsLoggedIn)
+        {
+            var login = new MenuItem { Header = "登录账号…" };
+            login.Click += (_, _) => _vm.LoginCommand.Execute(null);
+            menu.Items.Add(login);
+        }
+        else
+        {
+            var title = new MenuItem { Header = _vm.AccountName + "（" + _vm.AccountTypeText + "）", IsEnabled = false };
+            menu.Items.Add(title);
+            menu.Items.Add(new Separator());
+
+            foreach (var account in _vm.Accounts)
+            {
+                var captured = account;
+                var item = new MenuItem { Header = captured.PlayerName, IsChecked = captured.PlayerName == _vm.AccountName };
+                item.Click += (_, _) => _vm.SwitchAccount(captured);
+                menu.Items.Add(item);
+            }
+
+            var login = new MenuItem { Header = "登录新账号…" };
+            login.Click += (_, _) => _vm.LoginCommand.Execute(null);
+            menu.Items.Add(new Separator());
+            menu.Items.Add(login);
+        }
+
+        menu.PlacementTarget = element;
+        menu.IsOpen = true;
+    }
+
     private void OnNavSettings(object sender, RoutedEventArgs e) => _vm.ShowSettingsPage();
 
     private void OnQuickVersion(object sender, RoutedEventArgs e)

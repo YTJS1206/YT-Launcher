@@ -83,11 +83,9 @@ $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
 
 # ---- 逐个页面 ----
 $pages = @(
-    @{ Nav = "启动"; Text = "选好版本后点一下就能进游戏" },
-    @{ Nav = "版本"; Text = "下载新版本" },
-    @{ Nav = "下载"; Text = "社区资源" },
+    @{ Nav = "启动"; Text = "左边选版本，右边点启动" },
+    @{ Nav = "下载"; Text = "原版游戏" },
     @{ Nav = "实例"; Text = "这个实例的启动设置" },
-    @{ Nav = "服务器"; Text = "扫描局域网" },
     @{ Nav = "工具"; Text = "分析游戏日志" },
     @{ Nav = "设置"; Text = "游戏目录" }
 )
@@ -115,12 +113,12 @@ $nav = Find-ByName $root "启动"
 [void](Click-El $nav)
 Start-Sleep -Milliseconds 2000
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
-$go = Find-Button $root "去挑版本"
+$go = Find-Button $root "去下载版本"
 if ($go) {
     $ok = Invoke-El $go
     Start-Sleep -Milliseconds 2500
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
-    $visible = Test-VisibleText $root "下载新版本"
+    $visible = Test-VisibleText $root "社区资源"
     Add-Result "首页「去挑版本」跳转" ($ok -and $visible) "命令=$ok 版本页可见=$visible"
     # 回到首页
     [void](Click-El (Find-ByName $root "启动"))
@@ -131,10 +129,21 @@ if ($go) {
 
 # ---- 登录框 ----
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
-$login = Find-Button $root "登录"
+$btnCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+$login = $null
+foreach ($b in $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $btnCond)) {
+    try {
+        $r = $b.Current.BoundingRectangle
+        if ([string]::IsNullOrEmpty($b.Current.Name) -and $r.Y -lt 140 -and $r.X -gt 600 -and $r.Width -gt 50) { $login = $b; break }
+    } catch { }
+}
 if ($login) {
     $ok = Invoke-El $login
-    Start-Sleep -Milliseconds 2000
+    Start-Sleep -Milliseconds 1200
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
+    $menuItem = Find-ByName $root "登录账号…"
+    if (-not $menuItem) { $menuItem = Find-ByName ([System.Windows.Automation.AutomationElement]::RootElement) "登录账号…" }
+    if ($menuItem) { $ok = Invoke-El $menuItem; Start-Sleep -Milliseconds 2000 }
     $desktop = [System.Windows.Automation.AutomationElement]::RootElement
     $msText = Find-ByName $desktop "微软账号（正版）"
     $dialogOpen = [bool]$msText
