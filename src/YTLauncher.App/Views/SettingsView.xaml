@@ -23,9 +23,11 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
-            <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource PrimaryButton}"
-                    Command="{Binding SaveSettingsCommand}" Padding="22,7"
-                    VerticalAlignment="Center" />
+            <Border DockPanel.Dock="Right" CornerRadius="10" Background="{DynamicResource HoverBrush}"
+                    Padding="10,4" VerticalAlignment="Center">
+                <TextBlock Text="改动会自动保存" FontSize="11"
+                           Foreground="{DynamicResource SubTextBrush}" />
+            </Border>
             <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </DockPanel>
 

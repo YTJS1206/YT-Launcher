@@ -50,6 +50,18 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         _instances = new InstanceService(_installer.Root);
         _serverStore = new ServerStore(_installer.Root);
 
+        // 设置改动后自动保存（防抖 500ms），不再需要「保存」按钮
+        _autoSaveTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(500)
+        };
+        _autoSaveTimer.Tick += (_, _) =>
+        {
+            _autoSaveTimer.Stop();
+            SaveSettingsQuietly();
+        };
+        PropertyChanged += OnSettingsPropertyChanged;
+
         _logTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
             Interval = TimeSpan.FromMilliseconds(250)
@@ -193,6 +205,9 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         {
             if (!Set(ref _isBusy, value)) return;
             (CancelCommand as RelayCommand)?.RaiseCanExecuteChanged();
+
+            // 下载/启动期间改的设置先记着，任务结束后统一落盘并重建服务
+            if (!value && _settingsDirty) SaveSettingsQuietly();
         }
     }
 
@@ -1351,6 +1366,55 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
     // ---------- 设置与目录 ----------
 
+    private readonly DispatcherTimer _autoSaveTimer;
+    private bool _settingsDirty;
+
+    /// <summary>这些属性一变就触发自动保存（后台防抖，不打断操作）。</summary>
+    private static readonly HashSet<string> AutoSaveProperties = new(StringComparer.Ordinal)
+    {
+        "GameRoot", "MaxMemorySlider", "MaxMemoryMb", "Fullscreen",
+        "WindowWidth", "WindowHeight", "VerifyBeforeLaunch", "SelectedJavaOption",
+        "AutoDownloadJava", "UseMirror", "CurseForgeApiKey", "MicrosoftClientId",
+        "JvmArgs", "GameArgs", "AccentColor", "ThemeMode"
+    };
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null || !AutoSaveProperties.Contains(e.PropertyName)) return;
+        _settingsDirty = true;
+        _autoSaveTimer.Stop();
+        _autoSaveTimer.Start();
+    }
+
+    /// <summary>把设置写盘；不忙的时候顺便重建依赖设置的服务。</summary>
+    private void SaveSettingsQuietly()
+    {
+        try
+        {
+            _settings.Save();
+        }
+        catch (Exception ex)
+        {
+            AppendLog("设置保存失败：" + ex.Message);
+            return;
+        }
+
+        if (IsBusy) return; // 服务重建放到任务结束后做
+
+        RebuildServicesFromSettings();
+        _settingsDirty = false;
+    }
+
+    /// <summary>设置里的游戏目录、镜像、Java 变了之后，重建相关服务实例。</summary>
+    private void RebuildServicesFromSettings()
+    {
+        _manifest.UseMirror = _settings.UseMirror;
+        _installer = new VersionInstaller(_settings.GameRoot, _downloader, _manifest);
+        _launcher = new MinecraftLauncher(_installer);
+        _javaInstaller = new JavaInstaller(Path.Combine(_installer.Root, "runtime"));
+        _instances = new InstanceService(_installer.Root);
+        _serverStore = new ServerStore(_installer.Root);
+    }
     private Task SaveSettingsAsync()
     {
         if (IsBusy)
