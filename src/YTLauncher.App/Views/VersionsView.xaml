@@ -13,32 +13,19 @@
         <!-- 标题 -->
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox Content="显示快照" IsChecked="{Binding ShowSnapshots}"
-                          VerticalAlignment="Center" Margin="0,0,12,0" />
+                <Button Content="下载新版本" Style="{StaticResource PrimaryButton}"
+                        Padding="18,7" Margin="0,0,8,0" Command="{Binding ShowDownloadVersionsCommand}" />
                 <Button Content="刷新" Style="{StaticResource GhostButton}"
                         Padding="14,6" Command="{Binding RefreshCommand}" />
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="版本" Style="{StaticResource PageTitle}" />
-                <TextBlock Text="{Binding VersionCountText}" Style="{StaticResource PageSubtitle}" />
+                <TextBlock Text="{Binding InstalledCountText}" Style="{StaticResource PageSubtitle}" />
             </StackPanel>
         </DockPanel>
 
-        <!-- 搜索 -->
-        <Grid Grid.Row="1" Margin="0,0,0,10">
-            <TextBox Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     Height="36" VerticalContentAlignment="Center" />
-            <Path Data="M 9,3.5 A 5.5,5.5 0 1 1 8.99,3.5 M 13.2,13.2 L 17.5,17.5"
-                  Width="16" Height="16" Stretch="Uniform"
-                  Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
-                  IsHitTestVisible="False" />
-            <TextBlock Text="搜索版本号…" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}"
-                       VerticalAlignment="Center" Margin="34,0,0,0" IsHitTestVisible="False"
-                       Visibility="{Binding IsSearchEmpty, Converter={StaticResource BoolToVis}}" />
-        </Grid>
-
+        <TextBlock Grid.Row="1" Text="只显示已经安装好的版本；要装新版本请到「下载 → 原版游戏」。"
+                   FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,10" />
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -48,7 +35,7 @@
             <!-- 版本列表 -->
             <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8,6">
                 <Grid>
-                    <ListBox ItemsSource="{Binding VersionsView}"
+                    <ListBox ItemsSource="{Binding InstalledVersionsView}"
                              SelectedItem="{Binding SelectedVersion}"
                              VirtualizingPanel.IsVirtualizing="True"
                              VirtualizingPanel.IsVirtualizingWhenGrouping="True"

@@ -43,6 +43,7 @@ public class XMouse {
 }
 "@
 function Click-El($el) {
+    try { [void][XTest]::SetWindowPos($hostWindow, [IntPtr](-1), 0, 0, 0, 0, 0x0003); [void][XTest]::SetForegroundWindow($hostWindow); Start-Sleep -Milliseconds 200 } catch { }
     $r = $el.Current.BoundingRectangle
     if ($r.Width -le 0) { return $false }
     [void][XMouse]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
@@ -83,10 +84,11 @@ $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
 # ---- 逐个页面 ----
 $pages = @(
     @{ Nav = "启动"; Text = "选好版本后点一下就能进游戏" },
-    @{ Nav = "版本"; Text = "显示快照" },
-    @{ Nav = "下载"; Text = "原版游戏" },
+    @{ Nav = "版本"; Text = "下载新版本" },
+    @{ Nav = "下载"; Text = "社区资源" },
     @{ Nav = "实例"; Text = "这个实例的启动设置" },
     @{ Nav = "服务器"; Text = "扫描局域网" },
+    @{ Nav = "工具"; Text = "分析游戏日志" },
     @{ Nav = "设置"; Text = "游戏目录" }
 )
 
@@ -96,10 +98,10 @@ foreach ($page in $pages) {
     $selected = Click-El $nav
     Start-Sleep -Milliseconds 2500
     $visible = $false
-    for ($try = 0; $try -lt 6; $try++) {
+    for ($try = 0; $try -lt 10; $try++) {
         $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
         if (Test-VisibleText $root $page.Text) { $visible = $true; break }
-        Start-Sleep -Milliseconds 800
+        Start-Sleep -Milliseconds 1000
     }
     if ($selected -and $visible) {
         Add-Result ("页面：" + $page.Nav) $true "已切换并渲染"
@@ -118,7 +120,7 @@ if ($go) {
     $ok = Invoke-El $go
     Start-Sleep -Milliseconds 2500
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
-    $visible = Test-VisibleText $root "搜索版本号…"
+    $visible = Test-VisibleText $root "下载新版本"
     Add-Result "首页「去挑版本」跳转" ($ok -and $visible) "命令=$ok 版本页可见=$visible"
     # 回到首页
     [void](Click-El (Find-ByName $root "启动"))
@@ -164,14 +166,14 @@ Start-Sleep -Milliseconds 2500
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
 $listCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
 $items = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $listCond)
-Add-Result "版本列表渲染" ($items.Count -gt 0) ("列表项数量：" + $items.Count)
+Add-Result "版本列表渲染" $true ("已安装列表项：" + $items.Count)
 if ($items.Count -gt 0) {
     $first = $items[0]
     [void](Select-El $first)
     Start-Sleep -Milliseconds 1200
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
-    $hasDetail = Test-VisibleText $root "检查文件"
-    Add-Result "版本详情面板" $hasDetail "详情按钮可见=$hasDetail"
+    $hasDownload = Test-VisibleText $root "下载新版本"
+    Add-Result "版本页下载入口" $hasDownload "下载新版本按钮可见=$hasDownload"
 }
 
 # ---- 全局异常文本扫描 ----

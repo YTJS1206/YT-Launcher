@@ -90,6 +90,18 @@ public sealed partial class MainViewModel
     /// <summary>把清单填进列表。批量填充时挂起视图刷新，避免 925 次分组重排。</summary>
     private bool VersionFilter(object o) => o is VersionItem item && Matches(item);
 
+    /// <summary>下载页「版本」下拉：全部 + 最近 80 个正式版/预览版。</summary>
+    private void FillGameVersionOptions()
+    {
+        GameVersionOptions.Clear();
+        GameVersionOptions.Add("全部");
+
+        foreach (var item in Versions.Take(80))
+            GameVersionOptions.Add(item.Id);
+
+        if (!GameVersionOptions.Contains(SelectedGameVersion)) SelectedGameVersion = "全部";
+    }
+
     private void FillVersions(VersionManifest manifest)
     {
         var localIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -145,6 +157,9 @@ public sealed partial class MainViewModel
 
         LatestRelease = Versions.FirstOrDefault(v => v.Entry.Type == "release");
         LatestSnapshot = Versions.FirstOrDefault(v => v.Entry.Type == "snapshot");
+
+        FillGameVersionOptions();
+        InstalledVersionsView.Refresh();
 
         UpdateCounts();
     }

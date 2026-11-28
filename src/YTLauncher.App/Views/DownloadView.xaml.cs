@@ -16,6 +16,8 @@ public partial class DownloadView : UserControl
 
     private void OnCategoryModpacks(object sender, RoutedEventArgs e) => Vm.SetDownloadCategory("modpack");
 
+    private void OnCategoryDatapacks(object sender, RoutedEventArgs e) => Vm.SetDownloadCategory("datapack");
+
     private void OnCategoryPacks(object sender, RoutedEventArgs e) => Vm.SetDownloadCategory("resourcepack");
 
     private void OnCategoryShaders(object sender, RoutedEventArgs e) => Vm.SetDownloadCategory("shader");

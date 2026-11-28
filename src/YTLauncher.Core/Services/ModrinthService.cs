@@ -5,7 +5,8 @@ namespace YTLauncher.Core.Services;
 
 public sealed record ModrinthProject(
     string Id, string Slug, string Title, string Description,
-    string Author, long Downloads, string? IconUrl);
+    string Author, long Downloads, string? IconUrl,
+    string? Updated = null, List<string>? Versions = null, List<string>? Categories = null);
 
 public sealed record ModrinthFile(string Url, string FileName, long Size, string? Sha1, string? Sha512 = null)
 {
@@ -113,7 +114,10 @@ public sealed class ModrinthService
                     Str(hit, "description"),
                     Str(hit, "author"),
                     hit.TryGetProperty("downloads", out var d) ? d.GetInt64() : 0,
-                    hit.TryGetProperty("icon_url", out var icon) ? icon.GetString() : null));
+                    hit.TryGetProperty("icon_url", out var icon) ? icon.GetString() : null,
+                    hit.TryGetProperty("date_modified", out var upd) ? upd.GetString() : null,
+                    StrList(hit, "versions"),
+                    StrList(hit, "display_categories")));
             }
         }
 
@@ -163,6 +167,19 @@ public sealed class ModrinthService
             v.Dependencies.Select(d => new ModrinthDependency(
                 d.ProjectId, d.VersionId, d.DependencyType)).ToList()
         )).ToList();
+    }
+
+    private static List<string> StrList(JsonElement element, string key)
+    {
+        var list = new List<string>();
+        if (!element.TryGetProperty(key, out var array) || array.ValueKind != JsonValueKind.Array) return list;
+
+        foreach (var item in array.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.String) list.Add(item.GetString() ?? "");
+        }
+
+        return list;
     }
 
     private static string Str(JsonElement element, string key) =>

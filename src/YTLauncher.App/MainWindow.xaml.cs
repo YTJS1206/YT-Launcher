@@ -61,6 +61,7 @@ public partial class MainWindow : Window
         4 => new DownloadView(),
         5 => new ServersView(),
         6 => new SettingsView(),
+        7 => new ToolsView(),
         _ => throw new ArgumentOutOfRangeException(nameof(index))
     };
 
@@ -97,6 +98,8 @@ public partial class MainWindow : Window
     private void OnNavDownload(object sender, RoutedEventArgs e) => _vm.ShowDownloadPage();
 
     private void OnNavServers(object sender, RoutedEventArgs e) => _vm.ShowServersPage();
+
+    private void OnNavTools(object sender, RoutedEventArgs e) => _vm.ShowToolsPage();
 
     private void OnNavSettings(object sender, RoutedEventArgs e) => _vm.ShowSettingsPage();
 

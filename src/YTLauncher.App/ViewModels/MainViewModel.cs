@@ -50,6 +50,11 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         _instances = new InstanceService(_installer.Root);
         _serverStore = new ServerStore(_installer.Root);
 
+        InstalledVersionsView = new ListCollectionView(Versions)
+        {
+            Filter = o => o is VersionItem { Installed: true }
+        };
+
         // 设置改动后自动保存（防抖 500ms），不再需要「保存」按钮
         _autoSaveTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
@@ -93,6 +98,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         InstallNeoForgeCommand = new RelayCommand(InstallNeoForgeAsync, onError: HandleCommandError);
         RefreshModsCommand = new RelayCommand(LoadModsAsync, onError: HandleCommandError);
         SearchModsCommand = new RelayCommand(SearchModsAsync, onError: HandleCommandError);
+        LoadMoreCommand = new RelayCommand(LoadMoreAsync, onError: HandleCommandError);
+        OpenLogsFolderCommand = new RelayCommand(OpenLogsFolderAsync, onError: HandleCommandError);
+        OpenScreenshotsCommand = new RelayCommand(OpenScreenshotsAsync, onError: HandleCommandError);
+        BackupSavesCommand = new RelayCommand(BackupSavesAsync, onError: HandleCommandError);
+        CleanCacheCommand = new RelayCommand(CleanCacheAsync, onError: HandleCommandError);
+        AnalyzeLogsCommand = new RelayCommand(AnalyzeLogsAsync, onError: HandleCommandError);
+        ShowDownloadVersionsCommand = new RelayCommand(() => { SetDownloadCategory("game"); ShowDownloadPage(); return Task.CompletedTask; }, onError: HandleCommandError);
+        ResetFiltersCommand = new RelayCommand(() => { ResetDownloadFilters(); return Task.CompletedTask; }, onError: HandleCommandError);
         RefreshInstancesCommand = new RelayCommand(LoadInstancesAsync, onError: HandleCommandError);
         SaveInstanceSettingsCommand = new RelayCommand(SaveInstanceSettingsAsync, onError: HandleCommandError);
         OpenInstanceDirCommand = new RelayCommand(OpenInstanceDirAsync, onError: HandleCommandError);
@@ -120,6 +133,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     // ---------- 数据 ----------
 
     public ObservableCollection<VersionItem> Versions { get; } = new();
+    /// <summary>「版本」页只显示已安装的版本，在线下载统一放到下载页。</summary>
+    public ListCollectionView InstalledVersionsView { get; }
+
+    public string InstalledCountText => InstalledVersionsView.Count == 0
+        ? "还没有安装任何版本"
+        : $"已安装 {InstalledVersionsView.Count} 个版本";
+
+    public bool HasInstalledVersions => InstalledVersionsView.Count > 0;
     public ObservableCollection<ModItem> Mods { get; } = new();
     public ObservableCollection<InstanceItem> Instances { get; } = new();
     public ObservableCollection<PackEntryItem> ResourcePacks { get; } = new();
@@ -179,6 +200,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public ICommand ClearLogCommand { get; }
     public ICommand RefreshServersCommand { get; }
     public ICommand ClearSearchCommand { get; }
+    public ICommand LoadMoreCommand { get; }
+    public ICommand ResetFiltersCommand { get; }
+    public ICommand OpenLogsFolderCommand { get; }
+    public ICommand OpenScreenshotsCommand { get; }
+    public ICommand BackupSavesCommand { get; }
+    public ICommand CleanCacheCommand { get; }
+    public ICommand AnalyzeLogsCommand { get; }
+    public ICommand ShowDownloadVersionsCommand { get; }
     public ICommand OpenModsFolderCommand { get; }
 
     // ---------- 状态 ----------
@@ -479,6 +508,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public bool IsDownloadPage => _page == 4;
     public bool IsServersPage => _page == 5;
     public bool IsSettingsPage => _page == 6;
+    public bool IsToolsPage => _page == 7;
 
     private string _modrinthQuery = "";
     public string ModrinthQuery
@@ -577,6 +607,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
             if (!Set(ref _downloadType, value)) return;
             OnPropertyChanged(nameof(IsDownloadMods));
             OnPropertyChanged(nameof(IsDownloadModpacks));
+            OnPropertyChanged(nameof(IsDownloadDatapacks));
             OnPropertyChanged(nameof(IsDownloadPacks));
             OnPropertyChanged(nameof(IsDownloadShaders));
             OnPropertyChanged(nameof(IsDownloadWorlds));
@@ -585,6 +616,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
     public bool IsDownloadMods => _downloadType == "mod";
     public bool IsDownloadModpacks => _downloadType == "modpack";
+    public bool IsDownloadDatapacks => _downloadType == "datapack";
     public bool IsDownloadPacks => _downloadType == "resourcepack";
     public bool IsDownloadShaders => _downloadType == "shader";
     public bool IsDownloadWorlds => _downloadType == "world";
@@ -603,6 +635,86 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         get => _contentHint;
         set => Set(ref _contentHint, value);
     }
+
+    // ---------- 下载页筛选条件（仿 PCL：名称 / 版本 / 类型 / 来源 / 排序）----------
+
+    public ObservableCollection<string> GameVersionOptions { get; } = new();
+    public ObservableCollection<string> LoaderOptions { get; } = new() { "全部", "Fabric", "Forge", "NeoForge", "Quilt" };
+    public ObservableCollection<string> SourceOptions { get; } = new() { "全部", "Modrinth", "CurseForge" };
+    public ObservableCollection<string> SortOptions { get; } = new() { "下载量", "更新时间", "相关度" };
+
+    private string _selectedGameVersion = "全部";
+    public string SelectedGameVersion
+    {
+        get => _selectedGameVersion;
+        set => Set(ref _selectedGameVersion, value);
+    }
+
+    private string _selectedLoader = "全部";
+    public string SelectedLoader
+    {
+        get => _selectedLoader;
+        set => Set(ref _selectedLoader, value);
+    }
+
+    private string _selectedSource = "全部";
+    public string SelectedSourceOption
+    {
+        get => _selectedSource;
+        set
+        {
+            if (!Set(ref _selectedSource, value)) return;
+
+            // “全部”= Modrinth + CurseForge 一起搜（没有 CF Key 时只出 Modrinth）
+            if (value != "全部") SetDownloadSource(value == "CurseForge" ? "curseforge" : "modrinth");
+            ClearSearch();
+            RefreshContent();
+        }
+    }
+
+    /// <summary>当前来源是否为“全部”。</summary>
+    internal bool SearchBothSources => _selectedSource == "全部";
+
+    private string _selectedSort = "下载量";
+    public string SelectedSort
+    {
+        get => _selectedSort;
+        set => Set(ref _selectedSort, value);
+    }
+
+    /// <summary>把界面筛选条件换成 API 参数。</summary>
+    internal (string? Game, string? Loader, string Index) DownloadFilters()
+    {
+        var (game, loader) = InstanceTarget();
+
+        if (SelectedGameVersion is { Length: > 0 } v && v != "全部") game = v;
+        if (SelectedLoader != "全部") loader = SelectedLoader.ToLowerInvariant();
+        if (_downloadType != "mod") loader = null;
+
+        var index = SelectedSort switch
+        {
+            "更新时间" => "updated",
+            "相关度" => "relevance",
+            _ => "downloads"
+        };
+
+        return (game, loader, index);
+    }
+
+    /// <summary>重置筛选条件并重新加载。</summary>
+    public void ResetDownloadFilters()
+    {
+        ModrinthQuery = "";
+        SelectedGameVersion = "全部";
+        SelectedLoader = "全部";
+        SelectedSort = "下载量";
+        SelectedSourceOption = "全部";
+        ClearSearch();
+        RefreshContent();
+    }
+
+    private int _searchOffset;
+    private int _searchTotal;
 
     private bool _hasSearchResults;
     public bool HasSearchResults
@@ -924,13 +1036,24 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     }
 
     public void ShowHomePage() => SetPage(0);
-    public void ShowVersionsPage() => SetPage(1);
+        public void ShowVersionsPage()
+    {
+        InstalledVersionsView.Refresh();
+        OnPropertyChanged(nameof(InstalledCountText));
+        OnPropertyChanged(nameof(HasInstalledVersions));
+        SetPage(1);
+    }
         public void ShowDownloadPage()
     {
         SetPage(4);
         if (IsContentCategory) RefreshContent();
     }
     public void ShowSettingsPage() => SetPage(6);
+        public void ShowToolsPage()
+    {
+        OnPropertyChanged(nameof(ToolsGameRoot));
+        SetPage(7);
+    }
 
     public void ShowServersPage()
     {
@@ -969,6 +1092,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(IsDownloadPage));
         OnPropertyChanged(nameof(IsServersPage));
         OnPropertyChanged(nameof(IsSettingsPage));
+        OnPropertyChanged(nameof(IsToolsPage));
     }
 
     // ---------- 首页 ----------
@@ -1180,6 +1304,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     {
         "resourcepack" => Path.Combine(_installer.Root, "instances", SelectedVersion!.Id, "resourcepacks"),
         "shader" => Path.Combine(_installer.Root, "instances", SelectedVersion!.Id, "shaderpacks"),
+        "datapack" => Path.Combine(_installer.Root, "instances", SelectedVersion!.Id, "datapacks"),
         _ => ModsDir
     };
 
@@ -1448,6 +1573,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         _javaInstaller = new JavaInstaller(Path.Combine(_installer.Root, "runtime"));
         _instances = new InstanceService(_installer.Root);
         _serverStore = new ServerStore(_installer.Root);
+
         Status = "设置已保存";
         AppendLog($"设置已保存，游戏目录：{_installer.Root}");
         DetectJava();
@@ -1488,8 +1614,6 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
             Status = $"正在下载 Java {major}…";
             _javaInstaller = new JavaInstaller(Path.Combine(_installer.Root, "runtime"));
-        _instances = new InstanceService(_installer.Root);
-        _serverStore = new ServerStore(_installer.Root);
 
             var progress = new Progress<JavaDownloadProgress>(p =>
             {

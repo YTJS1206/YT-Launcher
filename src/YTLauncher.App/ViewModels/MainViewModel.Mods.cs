@@ -109,7 +109,7 @@ public sealed partial class MainViewModel
     {
         if (IsBusy) return;
 
-        if (_downloadType == "world" && _downloadSource != "curseforge")
+        if (_downloadType == "world" && _downloadSource != "curseforge" && !SearchBothSources)
         {
             ClearSearch();
             ContentHint = "世界内容只有 CurseForge 提供：先切到 CurseForge，并在设置里填好 API Key";
@@ -128,17 +128,29 @@ public sealed partial class MainViewModel
 
         try
         {
-            var (game, loader) = InstanceTarget();
-            if (_downloadType != "mod") loader = null;
+            var (game, loader, index) = DownloadFilters();
 
             SearchResults.Clear();
+            _searchOffset = 0;
 
-            if (_downloadSource == "curseforge")
+            var useCurseForge = _downloadSource == "curseforge" || SearchBothSources;
+            var useModrinth = _downloadSource != "curseforge";
+            var query = string.IsNullOrWhiteSpace(ModrinthQuery) ? "" : ModrinthQuery;
+
+            if (useModrinth)
+            {
+                var (hits, total) = await _modrinth.SearchAsync(query, game, loader, _downloadType, 20, 0, index);
+                FillModrinthResults(hits);
+                _searchTotal = total;
+                ContentHint = total > 0 ? $"Modrinth 共 {total} 个结果 · 已显示 {SearchResults.Count} 个" : "Modrinth 没有拿到内容";
+            }
+
+            if (useCurseForge && !string.IsNullOrWhiteSpace(_settings.CurseForgeApiKey))
             {
                 var cf = new CurseForgeService(_settings.CurseForgeApiKey!);
-                var projects = await cf.SearchAsync("", _downloadType, game, loader);
+                var projects = await cf.SearchAsync(query, _downloadType, game, loader);
 
-                foreach (var project in projects)
+                foreach (var project in projects.Take(20))
                 {
                     SearchResults.Add(new DownloadItem("curseforge", project.Id.ToString(),
                         project.Name,
@@ -146,13 +158,14 @@ public sealed partial class MainViewModel
                         project.Summary, InstallDownloadAsync));
                 }
 
-                ContentHint = projects.Count == 0 ? "CurseForge 没有返回内容" : $"热门 · {projects.Count} 个";
+                if (SearchBothSources)
+                    ContentHint = SearchResults.Count > 0
+                        ? $"全部来源 · 已显示 {SearchResults.Count} 个（Modrinth {_searchTotal} 个 / CurseForge {projects.Count} 个）"
+                        : "两个来源都没有拿到内容";
             }
-            else
+            else if (useCurseForge && SearchBothSources)
             {
-                var (hits, total) = await _modrinth.SearchAsync("", game, loader, _downloadType, 20, 0, "downloads");
-                FillModrinthResults(hits);
-                ContentHint = total > 0 ? $"热门 · 共 {total} 个" : "没有拿到内容，稍后重试";
+                ContentHint += "（没填 CurseForge API Key，只显示了 Modrinth）";
             }
 
             HasSearchResults = SearchResults.Count > 0;
@@ -176,8 +189,54 @@ public sealed partial class MainViewModel
                 ? $"{hit.Author} · {hit.Downloads / 1_000_000d:0.0}M 下载"
                 : $"{hit.Author} · {hit.Downloads / 1000d:0}k 下载";
 
+            var updated = FormatUpdated(hit.Updated);
+            if (updated.Length > 0) stats += " · " + updated;
+
+            var tag = hit.Versions is { Count: > 0 }
+                ? hit.Versions[0] + (hit.Versions.Count > 1 ? " 等" : "")
+                : "Modrinth";
+
             SearchResults.Add(new DownloadItem("modrinth", hit.Id, hit.Title, stats,
-                hit.Description, InstallDownloadAsync));
+                hit.Description, InstallDownloadAsync, hit.IconUrl, tag));
+        }
+    }
+
+    private static string FormatUpdated(string? iso)
+    {
+        if (string.IsNullOrWhiteSpace(iso) || !DateTimeOffset.TryParse(iso, out var time)) return "";
+
+        var days = (DateTimeOffset.Now - time.ToLocalTime()).TotalDays;
+        if (days < 1) return "今天更新";
+        if (days < 30) return $"{(int)days} 天前更新";
+        if (days < 365) return $"{(int)(days / 30)} 个月前更新";
+        return $"{(int)(days / 365)} 年前更新";
+    }
+
+    /// <summary>加载更多（追加下一页）。</summary>
+    private async Task LoadMoreAsync()
+    {
+        if (IsBusy || SearchResults.Count >= _searchTotal) return;
+
+        IsBusy = true;
+        try
+        {
+            var (game, loader, index) = DownloadFilters();
+            var query = string.IsNullOrWhiteSpace(ModrinthQuery) ? "" : ModrinthQuery;
+            _searchOffset += 20;
+
+            var (hits, total) = await _modrinth.SearchAsync(query, game, loader, _downloadType, 20, _searchOffset, index);
+            FillModrinthResults(hits);
+            _searchTotal = total;
+            ContentHint = $"共 {total} 个结果 · 已显示 {SearchResults.Count} 个";
+        }
+        catch (Exception ex)
+        {
+            ContentHint = "加载更多失败：" + ex.Message;
+            AppendLog(ex.ToString());
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -189,10 +248,9 @@ public sealed partial class MainViewModel
             return;
         }
 
-        var (game, loader) = InstanceTarget();
-        if (_downloadType != "mod") loader = null; // 资源包/光影/世界不区分加载器
+        var (game, loader, index) = DownloadFilters();
 
-        if (_downloadType == "world" && _downloadSource != "curseforge")
+        if (_downloadType == "world" && _downloadSource != "curseforge" && !SearchBothSources)
         {
             Status = "世界下载只有 CurseForge 有，请先切到 CurseForge";
             return;
@@ -205,43 +263,30 @@ public sealed partial class MainViewModel
         {
             SearchResults.Clear();
 
-            if (_downloadSource == "curseforge")
-            {
-                if (string.IsNullOrWhiteSpace(_settings.CurseForgeApiKey))
-                {
-                    Status = "先在设置里填 CurseForge API Key（console.curseforge.com 免费申请）";
-                    HasSearchResults = false;
-                    return;
-                }
+            var useCurseForge = _downloadSource == "curseforge" || SearchBothSources;
+            var useModrinth = _downloadSource != "curseforge";
 
+            if (useCurseForge && !string.IsNullOrWhiteSpace(_settings.CurseForgeApiKey))
+            {
                 var cf = new CurseForgeService(_settings.CurseForgeApiKey!);
                 var projects = await cf.SearchAsync(ModrinthQuery, _downloadType, game, loader);
 
-                foreach (var project in projects)
+                foreach (var project in projects.Take(20))
                 {
                     SearchResults.Add(new DownloadItem("curseforge", project.Id.ToString(),
                         project.Name,
                         $"{project.Author} · {project.Downloads / 1000d:0}k 下载",
                         project.Summary, InstallDownloadAsync));
                 }
-
-                HasSearchResults = SearchResults.Count > 0;
-                ContentHint = SearchResults.Count == 0
-                    ? $"CurseForge 没有匹配 {game ?? "当前版本"} 的内容"
-                    : $"CurseForge · 找到 {SearchResults.Count} 个结果";
-                return;
             }
 
-            var (hits, total) = await _modrinth.SearchAsync(ModrinthQuery, game, loader, _downloadType);
-            foreach (var hit in hits)
-            {
-                var stats = hit.Downloads >= 1_000_000
-                    ? $"{hit.Author} · {hit.Downloads / 1_000_000d:0.0}M 下载"
-                    : $"{hit.Author} · {hit.Downloads / 1000d:0}k 下载";
+            if (!useModrinth) return;
 
-                SearchResults.Add(new DownloadItem("modrinth", hit.Id, hit.Title, stats,
-                    hit.Description, InstallDownloadAsync));
-            }
+            SearchResults.Clear();
+            _searchOffset = 0;
+            var (hits, total) = await _modrinth.SearchAsync(ModrinthQuery, game, loader, _downloadType, 20, 0, index);
+            FillModrinthResults(hits);
+            _searchTotal = total;
 
             HasSearchResults = SearchResults.Count > 0;
             ContentHint = SearchResults.Count == 0

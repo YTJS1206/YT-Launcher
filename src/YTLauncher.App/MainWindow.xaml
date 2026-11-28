@@ -21,6 +21,7 @@
         <Geometry x:Key="IconInstance">M21,8 L12,3 L3,8 V16 L12,21 L21,16 Z M3,8 L12,13 L21,8 M12,13 V21</Geometry>
         <Geometry x:Key="IconMods">M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z</Geometry>
         <Geometry x:Key="IconServer">M4,4 H20 V9 H4 Z M4,15 H20 V20 H4 Z M8,6.5 H8.3 M8,17.5 H8.3 M12,6.5 H12.3 M12,17.5 H12.3</Geometry>
+        <Geometry x:Key="IconTools">M14.7,6.3 A1,1 0 0 0 14.7,7.7 L16.3,9.3 A1,1 0 0 0 17.7,9.3 L21.5,5.5 A6,6 0 0 1 13.6,13.4 L6.7,20.3 A2.1,2.1 0 0 1 3.7,17.3 L10.6,10.4 A6,6 0 0 1 18.5,2.5 Z</Geometry>
         <Geometry x:Key="IconSettings">M4,7 H20 M4,12 H20 M4,17 H20 M9,4.6 V9.4 M15,9.6 V14.4 M8,14.6 V19.4</Geometry>
         <Geometry x:Key="IconWinMin">M2,7 H14 V9 H2 Z</Geometry>
         <Geometry x:Key="IconWinMax">M2,2 H14 V14 H2 Z</Geometry>
@@ -129,6 +130,8 @@
 
                 <RadioButton Content="服务器" Style="{StaticResource TitleNav}" Tag="{StaticResource IconServer}"
                              IsChecked="{Binding IsServersPage, Mode=OneWay}" Click="OnNavServers" />
+                <RadioButton Content="工具" Style="{StaticResource TitleNav}" Tag="{StaticResource IconTools}"
+                             IsChecked="{Binding IsToolsPage, Mode=OneWay}" Click="OnNavTools" />
                 <RadioButton Content="设置" Style="{StaticResource TitleNav}" Tag="{StaticResource IconSettings}"
                              IsChecked="{Binding IsSettingsPage, Mode=OneWay}" Click="OnNavSettings" />
             </StackPanel>
