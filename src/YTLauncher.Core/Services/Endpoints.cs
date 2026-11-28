@@ -15,9 +15,11 @@ public static class Endpoints
     {
         return url
             .Replace("https://piston-meta.mojang.com", MirrorBase, StringComparison.OrdinalIgnoreCase)
+            .Replace("https://piston-data.mojang.com", MirrorBase, StringComparison.OrdinalIgnoreCase)
             .Replace("https://launchermeta.mojang.com", MirrorBase, StringComparison.OrdinalIgnoreCase)
             .Replace("https://launcher.mojang.com", MirrorBase, StringComparison.OrdinalIgnoreCase)
-            .Replace(LibraryHost, MirrorBase + "/libraries", StringComparison.OrdinalIgnoreCase)
-            .Replace(ResourceHost, MirrorBase + "/assets", StringComparison.OrdinalIgnoreCase);
+            .Replace("https://launchercontent.mojang.com", MirrorBase, StringComparison.OrdinalIgnoreCase)
+            .Replace("https://resources.download.minecraft.net", MirrorBase + "/assets", StringComparison.OrdinalIgnoreCase)
+            .Replace("https://libraries.minecraft.net", MirrorBase + "/maven", StringComparison.OrdinalIgnoreCase);
     }
 }

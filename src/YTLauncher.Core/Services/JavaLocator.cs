@@ -12,17 +12,48 @@ public sealed record JavaInfo(string Path, int MajorVersion, string? Vendor = nu
 /// <summary>查找本机 Java，并判断版本是否满足游戏要求。</summary>
 public static class JavaLocator
 {
+    /// <summary>探测单个 java.exe 的超时（毫秒）。卡住的 java.exe 不能被无限等。</summary>
+    private const int ProbeTimeoutMs = 3000;
+
+    // 同一个 exe 且修改时间未变就不重复起子进程（启动流程会多次调用 Scan/Installed）
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Mtime, JavaInfo? Info)> ProbeCache =
+        new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>调用 java -version 解析主版本号。</summary>
     public static JavaInfo? Probe(string javaPath)
     {
         if (string.IsNullOrWhiteSpace(javaPath) || !File.Exists(javaPath)) return null;
 
+        string fullPath;
+        long mtime;
+
         try
         {
-            var psi = new ProcessStartInfo(javaPath, "-version")
+            fullPath = System.IO.Path.GetFullPath(javaPath);
+            mtime = File.GetLastWriteTimeUtc(fullPath).Ticks;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+
+        if (ProbeCache.TryGetValue(fullPath, out var cached) && cached.Mtime == mtime)
+            return cached.Info;
+
+        var info = ProbeCore(fullPath);
+        ProbeCache[fullPath] = (mtime, info);
+        return info;
+    }
+
+    private static JavaInfo? ProbeCore(string fullPath)
+    {
+        try
+        {
+            // java -version 只写 stderr；只重定向一个流，避免顺序读双流死锁
+            var psi = new ProcessStartInfo(fullPath, "-version")
             {
                 RedirectStandardError = true,
-                RedirectStandardOutput = true,
+                RedirectStandardOutput = false,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
@@ -30,8 +61,23 @@ public static class JavaLocator
             using var process = Process.Start(psi);
             if (process is null) return null;
 
-            var output = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
-            process.WaitForExit(5000);
+            var stderrTask = process.StandardError.ReadToEndAsync();
+
+            // 超时就强杀，别留僵尸进程；杀完管道会关闭，读取任务随之结束
+            if (!process.WaitForExit(ProbeTimeoutMs))
+            {
+                try { process.Kill(entireProcessTree: true); } catch (Exception) { }
+            }
+
+            string output;
+            try
+            {
+                output = stderrTask.Wait(2000) ? stderrTask.Result : "";
+            }
+            catch (Exception)
+            {
+                output = "";
+            }
 
             var match = Regex.Match(output, "version \"(\\d+)(?:\\.(\\d+))?");
             if (!match.Success) return null;
@@ -45,7 +91,7 @@ public static class JavaLocator
                 : output.Contains("Zulu", StringComparison.OrdinalIgnoreCase) ? "Zulu"
                 : null;
 
-            return new JavaInfo(javaPath, major, vendor);
+            return new JavaInfo(fullPath, major, vendor);
         }
         catch
         {

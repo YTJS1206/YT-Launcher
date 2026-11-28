@@ -25,7 +25,8 @@ public sealed class JavaInstaller : IDisposable
     public JavaInstaller(string runtimeRoot, HttpClient? http = null)
     {
         RuntimeRoot = Path.GetFullPath(runtimeRoot);
-        _http = http ?? HttpClientProvider.Shared;
+        // JRE 是几十到几百 MB 的归档，走下载专用 client（不解压、长超时）
+        _http = http ?? HttpClientProvider.Download;
     }
 
     /// <summary>扫描启动器自己下载过的 JRE。</summary>

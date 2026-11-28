@@ -22,8 +22,8 @@ public sealed class FileDownloader : IDisposable
 
     public FileDownloader(HttpClient? http = null, int maxParallel = 8)
     {
-        // 默认复用全局连接池，不自己造一个
-        _http = http ?? HttpClientProvider.Shared;
+        // 默认复用全局下载连接池（不做自动解压，Range 续传需要原始字节）
+        _http = http ?? HttpClientProvider.Download;
         MaxParallel = Math.Max(1, maxParallel);
         _gate = new SemaphoreSlim(MaxParallel);
     }
@@ -72,6 +72,11 @@ public sealed class FileDownloader : IDisposable
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
                     last = new TimeoutException("下载超时");
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    // 用户取消：直接抛，不要被下面的 catch 包装成“下载失败”
+                    throw;
                 }
                 catch (Exception ex)
                 {

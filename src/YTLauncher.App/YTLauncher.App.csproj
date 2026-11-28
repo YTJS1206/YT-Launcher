@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -12,7 +12,7 @@
     <ApplicationIcon>Assets/app.ico</ApplicationIcon>
     <!-- 允许在 Linux/macOS 上编译，Windows 上运行 -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>0.5.0-beta.13</Version>
+    <Version>0.5.0-beta.14</Version>
     <Product>YT Launcher</Product>
     <Company>YTLauncher</Company>
     <Description>YT Launcher 我的世界启动器</Description>

@@ -65,9 +65,9 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         LoadBackground();
 
         VersionsView = CollectionViewSource.GetDefaultView(Versions);
-        VersionsView.Filter = o => o is VersionItem item && Matches(item);
+        VersionsView.Filter = VersionFilter;
 
-        RefreshCommand = new RelayCommand(LoadVersionsAsync, onError: HandleCommandError);
+        RefreshCommand = new RelayCommand(ForceRefreshVersionsAsync, onError: HandleCommandError);
         LaunchCommand = new RelayCommand(LaunchAsync, onError: HandleCommandError);
         LoginCommand = new RelayCommand(LoginAsync, onError: HandleCommandError);
         SaveSettingsCommand = new RelayCommand(SaveSettingsAsync, onError: HandleCommandError);
@@ -92,7 +92,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         DeleteVersionCommand = new RelayCommand(DeleteSelectedVersionAsync, onError: HandleCommandError);
         RefreshInstanceContentCommand = new RelayCommand(RefreshInstanceContentAsync, onError: HandleCommandError);
         AddServerCommand = new RelayCommand(AddServerAsync, onError: HandleCommandError);
-        RetryVersionsCommand = new RelayCommand(LoadVersionsAsync, onError: HandleCommandError);
+        RetryVersionsCommand = new RelayCommand(ForceRefreshVersionsAsync, onError: HandleCommandError);
         ExportLogCommand = new RelayCommand(ExportLogAsync, onError: HandleCommandError);
         ClearLogCommand = new RelayCommand(ClearLogAsync, onError: HandleCommandError);
         RefreshServersCommand = new RelayCommand(RefreshServersAsync, onError: HandleCommandError);
@@ -256,8 +256,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
                 return;
             }
 
-            using var http = new HttpClient();
-            var bytes = await http.GetByteArrayAsync(url);
+            var bytes = await HttpClientProvider.Shared.GetByteArrayAsync(url);
 
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
@@ -354,9 +353,13 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         set
         {
             if (!Set(ref _searchText, value)) return;
+            OnPropertyChanged(nameof(IsSearchEmpty));
             VersionsView.Refresh();
         }
     }
+
+    /// <summary>搜索框为空时显示占位提示。</summary>
+    public bool IsSearchEmpty => string.IsNullOrWhiteSpace(_searchText);
 
     private bool _showSnapshots;
     public bool ShowSnapshots
@@ -735,6 +738,9 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(BackgroundFileName));
     }
 
+    /// <summary>背景图解码宽度上限：窗口默认 1000 宽，放大到 1920 足够且不会白占内存。</summary>
+    private const int MaxBackgroundDecodeWidth = 1920;
+
     private void LoadBackground()
     {
         var path = _settings.BackgroundImagePath;
@@ -749,10 +755,16 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         {
             try
             {
-                var resource = new BitmapImage(new Uri(
-                    $"pack://application:,,,/Assets/{path["builtin:".Length..]}", UriKind.Absolute));
-                resource.Freeze();
-                BackgroundImageSource = resource;
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(
+                    $"pack://application:,,,/Assets/{path["builtin:".Length..]}", UriKind.Absolute);
+                // 背景只在 1000 宽左右的窗口里显示，按原分辨率常驻会白占内存
+                bitmap.DecodePixelWidth = MaxBackgroundDecodeWidth;
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                BackgroundImageSource = bitmap;
             }
             catch (Exception)
             {
@@ -774,6 +786,8 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
             bitmap.UriSource = new Uri(path);
+            // 4K/8K 自选图按原分辨率解码会常驻几十上百 MB，限制到窗口级别就够
+            bitmap.DecodePixelWidth = MaxBackgroundDecodeWidth;
             bitmap.EndInit();
             bitmap.Freeze();
 

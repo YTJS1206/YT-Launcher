@@ -106,7 +106,11 @@
                             </StackPanel>
                         </Border>
 
-                        <ListBox ItemsSource="{Binding VersionsView}" MaxHeight="420">
+                        <ListBox ItemsSource="{Binding VersionsView}" MaxHeight="420"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ScrollViewer.CanContentScroll="True">
                             <ListBox.GroupStyle>
                                 <GroupStyle>
                                     <GroupStyle.ContainerStyle>

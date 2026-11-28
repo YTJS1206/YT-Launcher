@@ -27,7 +27,6 @@ namespace YTLauncher.Boot
         private static void Main()
         {
             EnableModernTls();
-            Application.EnableVisualStyles();
 
             var baseDir = AppDomain.CurrentDomain.BaseDirectory;
 
@@ -43,6 +42,7 @@ namespace YTLauncher.Boot
             }
             catch (Exception ex)
             {
+                EnsureVisualStyles();
                 MessageBox.Show("释放启动器失败：" + ex.Message,
                     "YT Launcher", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
@@ -61,6 +61,7 @@ namespace YTLauncher.Boot
             // 2. 系统里或用户目录里都没有 → 询问安装方式
             if (!HasDesktopRuntime(runtimeDir))
             {
+                EnsureVisualStyles();
                 var arch = IsArm64() ? "arm64" : "x64";
 
                 var choice = MessageBox.Show(
@@ -338,6 +339,16 @@ namespace YTLauncher.Boot
             return false;
         }
 
+        private static bool _visualStyles;
+
+        /// <summary>只有需要弹窗时才初始化 WinForms 视觉样式；正常启动路径不加载 WinForms。</summary>
+        private static void EnsureVisualStyles()
+        {
+            if (_visualStyles) return;
+            _visualStyles = true;
+            try { Application.EnableVisualStyles(); } catch (Exception) { }
+        }
+
         private static string ExtractApp()
         {
             var cacheDir = Path.Combine(
@@ -345,38 +356,48 @@ namespace YTLauncher.Boot
                 "YTLauncher", "app");
             Directory.CreateDirectory(cacheDir);
 
-            byte[] bytes;
-
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(EmbeddedApp))
             {
                 if (stream == null) throw new InvalidOperationException("exe 里没有找到启动器本体");
 
-                using (var memory = new MemoryStream())
+                var length = stream.Length;
+
+                // 缓存里已有同样大小的副本就直接复用：不读资源、不哈希、不写盘
+                try
                 {
-                    stream.CopyTo(memory);
-                    bytes = memory.ToArray();
+                    foreach (var cached in Directory.GetFiles(cacheDir, "YTLauncher.App-*.exe"))
+                    {
+                        if (new FileInfo(cached).Length == length) return cached;
+                    }
                 }
+                catch (Exception)
+                {
+                    // 枚举失败就当没有缓存，继续走完整流程
+                }
+
+                // 没有缓存才流式哈希命名（不再整块读进内存再 ToArray 双拷贝）
+                string hash;
+
+                using (var sha = SHA256.Create())
+                    hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "")
+                        .Substring(0, 12).ToLowerInvariant();
+
+                var target = Path.Combine(cacheDir, "YTLauncher.App-" + hash + ".exe");
+                if (File.Exists(target)) return target;
+
+                var temp = target + ".tmp";
+
+                stream.Position = 0;
+                using (var output = File.Create(temp))
+                    stream.CopyTo(output);
+
+                // net48 的 File.Move 没有覆盖重载
+                if (File.Exists(target)) File.Delete(target);
+                File.Move(temp, target);
+
+                CleanupOldCopies(cacheDir, Path.GetFileName(target));
+                return target;
             }
-
-            // 按内容哈希命名：旧进程还锁着上一版时，新版写新文件，不会互相冲突
-            string hash;
-
-            using (var sha = SHA256.Create())
-                hash = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "")
-                    .Substring(0, 12).ToLowerInvariant();
-
-            var target = Path.Combine(cacheDir, "YTLauncher.App-" + hash + ".exe");
-            if (File.Exists(target)) return target;
-
-            var temp = target + ".tmp";
-            File.WriteAllBytes(temp, bytes);
-
-            // net48 的 File.Move 没有覆盖重载
-            if (File.Exists(target)) File.Delete(target);
-            File.Move(temp, target);
-
-            CleanupOldCopies(cacheDir, Path.GetFileName(target));
-            return target;
         }
 
         /// <summary>清掉旧版本的副本，正在运行的会被系统锁住，忽略即可。</summary>

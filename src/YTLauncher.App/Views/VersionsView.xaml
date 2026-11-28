@@ -10,164 +10,179 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- 标题 -->
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox Content="快照" IsChecked="{Binding ShowSnapshots}"
-                          VerticalAlignment="Center" Margin="0,0,12,0" FontSize="12" />
+                <CheckBox Content="显示快照" IsChecked="{Binding ShowSnapshots}"
+                          VerticalAlignment="Center" Margin="0,0,12,0" />
                 <Button Content="刷新" Style="{StaticResource GhostButton}"
-                        Padding="12,5" FontSize="12" Command="{Binding RefreshCommand}" />
+                        Padding="14,6" Command="{Binding RefreshCommand}" />
             </StackPanel>
             <StackPanel>
-                <TextBlock Text="版本" FontSize="20" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding VersionCountText}" FontSize="11.5"
-                           Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" />
+                <TextBlock Text="版本" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding VersionCountText}" Style="{StaticResource PageSubtitle}" />
             </StackPanel>
         </DockPanel>
 
-        <TextBox Grid.Row="1" Margin="0,0,0,8"
-                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+        <!-- 搜索 -->
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <TextBox Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Height="36" VerticalContentAlignment="Center" />
+            <Path Data="M 9,3.5 A 5.5,5.5 0 1 1 8.99,3.5 M 13.2,13.2 L 17.5,17.5"
+                  Width="16" Height="16" Stretch="Uniform"
+                  Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                  IsHitTestVisible="False" />
+            <TextBlock Text="搜索版本号…" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}"
+                       VerticalAlignment="Center" Margin="34,0,0,0" IsHitTestVisible="False"
+                       Visibility="{Binding IsSearchEmpty, Converter={StaticResource BoolToVis}}" />
+        </Grid>
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="296" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!-- 版本列表 -->
-            <Grid Grid.Column="0" Margin="0,0,10,0">
-                <ListBox ItemsSource="{Binding VersionsView}"
-                         SelectedItem="{Binding SelectedVersion}">
-                    <ListBox.GroupStyle>
-                        <GroupStyle>
-                            <GroupStyle.ContainerStyle>
-                                <Style TargetType="GroupItem">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="GroupItem">
-                                                <Expander IsExpanded="True" Margin="0,0,0,4">
-                                                    <Expander.Header>
-                                                        <StackPanel Orientation="Horizontal" Margin="2,4,0,4">
-                                                            <TextBlock Text="{Binding Name}" FontSize="12"
-                                                                       FontWeight="SemiBold"
-                                                                       Foreground="{DynamicResource SubTextBrush}" />
-                                                            <TextBlock Text="{Binding ItemCount}" FontSize="11"
-                                                                       Foreground="{DynamicResource SubTextBrush}"
-                                                                       Margin="6,0,0,0" Opacity="0.7" />
-                                                        </StackPanel>
-                                                    </Expander.Header>
-                                                    <ItemsPresenter />
-                                                </Expander>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </GroupStyle.ContainerStyle>
-                        </GroupStyle>
-                    </ListBox.GroupStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8,6">
+                <Grid>
+                    <ListBox ItemsSource="{Binding VersionsView}"
+                             SelectedItem="{Binding SelectedVersion}"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Item"
+                             ScrollViewer.CanContentScroll="True">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="6,12,0,6">
+                                            <TextBlock Text="{Binding Name}" FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource SubTextBrush}" />
+                                            <TextBlock Text="{Binding ItemCount}" FontSize="10.5"
+                                                       Foreground="{DynamicResource SubTextBrush}"
+                                                       Margin="6,1,0,0" Opacity="0.7" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                                <Image Grid.Column="0" Source="{Binding IconSource}" Width="30" Height="30"
-                                       RenderOptions.BitmapScalingMode="NearestNeighbor"
-                                       Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <Image Grid.Column="0" Source="{Binding IconSource}" Width="30" Height="30"
+                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                           Margin="0,0,12,0" VerticalAlignment="Center" />
 
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Id}" FontSize="14" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Subtitle}" FontSize="11.5"
-                                               Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
-                                </StackPanel>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Id}" FontSize="13.5" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="11"
+                                                   Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
 
-                                <TextBlock Grid.Column="2" Text="已安装" FontSize="11"
-                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
-                                           Visibility="{Binding InstalledVisibility}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                                    <Border Grid.Column="2" Style="{StaticResource Badge}" Margin="8,0,2,0"
+                                            Visibility="{Binding InstalledVisibility}">
+                                        <TextBlock Text="已安装" FontSize="10"
+                                                   Foreground="{DynamicResource AccentBrush}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
-                            Visibility="{Binding IsVersionsLoading, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="正在获取版本清单…" FontSize="13"
-                               Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" />
-                </StackPanel>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding IsVersionsLoading, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="正在获取版本清单…" FontSize="13"
+                                   Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" />
+                    </StackPanel>
 
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380"
-                            Visibility="{Binding HasVersionError, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="没连上版本清单" FontSize="15" FontWeight="SemiBold"
-                               HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding VersionsErrorText}" FontSize="11.5" Margin="0,8,0,0"
-                               TextWrapping="Wrap" TextAlignment="Center"
-                               Foreground="{DynamicResource SubTextBrush}" />
-                    <Button Content="重试" Style="{StaticResource PrimaryButton}" Padding="22,7"
-                            HorizontalAlignment="Center" Margin="0,14,0,0"
-                            Command="{Binding RetryVersionsCommand}" />
-                </StackPanel>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380"
+                                Visibility="{Binding HasVersionError, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="没连上版本清单" FontSize="15" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding VersionsErrorText}" FontSize="11.5" Margin="0,8,0,0"
+                                   TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{DynamicResource SubTextBrush}" />
+                        <Button Content="重试" Style="{StaticResource PrimaryButton}" Padding="22,7"
+                                HorizontalAlignment="Center" Margin="0,14,0,0"
+                                Command="{Binding RetryVersionsCommand}" />
+                    </StackPanel>
 
-                <TextBlock Text="没有匹配的版本" FontSize="13" VerticalAlignment="Center"
-                           HorizontalAlignment="Center"
-                           Foreground="{DynamicResource SubTextBrush}"
-                           Visibility="{Binding HasNoVersionResults, Converter={StaticResource BoolToVis}}" />
-            </Grid>
+                    <TextBlock Text="没有匹配的版本" FontSize="13" VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource SubTextBrush}"
+                               Visibility="{Binding HasNoVersionResults, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Border>
 
             <!-- 版本详情 -->
-            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="16"
-                    VerticalAlignment="Top"
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="16" Width="288"
+                    Margin="10,0,0,0" VerticalAlignment="Top"
                     Visibility="{Binding HasSelectedVersion, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Image Source="{Binding SelectedVersion.IconSource}" Width="40" Height="40"
-                               RenderOptions.BitmapScalingMode="NearestNeighbor" />
-                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding SelectedVersion.Id}" FontSize="15"
-                                       FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="200" />
-                            <TextBlock Text="{Binding VersionDetailInstalledText}" FontSize="11.5"
-                                       Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
+                        <Border Width="46" Height="46" CornerRadius="12"
+                                Background="{DynamicResource AccentSoftBrush}">
+                            <Image Source="{Binding SelectedVersion.IconSource}" Width="32" Height="32"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SelectedVersion.Id}" FontSize="15.5"
+                                       FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="180" />
+                            <TextBlock Text="{Binding VersionDetailInstalledText}" FontSize="11"
+                                       Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" />
                         </StackPanel>
                     </StackPanel>
 
-                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,12" />
+                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,14,0,12" />
 
-                    <Grid Margin="0,0,0,6">
+                    <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="56" />
+                            <ColumnDefinition Width="52" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="类型" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" />
                         <TextBlock Grid.Column="1" Text="{Binding VersionDetailType}" FontSize="12" />
                     </Grid>
 
-                    <Grid Margin="0,0,0,6">
+                    <Grid Margin="0,0,0,4">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="56" />
+                            <ColumnDefinition Width="52" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="路径" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" />
-                        <TextBlock Grid.Column="1" Text="{Binding VersionDetailPath}" FontSize="11"
+                        <TextBlock Grid.Column="1" Text="{Binding VersionDetailPath}" FontSize="10.5"
                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding VersionDetailPath}" />
                     </Grid>
 
-                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,10" />
+                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,14,0,12" />
 
-                    <Button Content="启动游戏" Style="{StaticResource PrimaryButton}" Padding="16,8"
+                    <Button Content="启动游戏" Style="{StaticResource PrimaryButton}" Padding="16,9"
                             Command="{Binding LaunchCommand}" Margin="0,0,0,8" />
-
                     <Button Content="检查文件" Style="{StaticResource GhostButton}" Padding="16,7"
-                            Command="{Binding CheckFilesCommand}" Margin="0,0,0,8" />
+                            Command="{Binding CheckFilesCommand}" Margin="0,0,0,6" />
                     <Button Content="打开目录" Style="{StaticResource GhostButton}" Padding="16,7"
-                            Click="OnOpenVersionFolder" Margin="0,0,0,8" />
+                            Click="OnOpenVersionFolder" Margin="0,0,0,6" />
                     <Button Content="删除版本" Style="{StaticResource GhostButton}" Padding="16,7"
-                            Command="{Binding DeleteVersionCommand}" Foreground="#D25050" />
+                            Command="{Binding DeleteVersionCommand}"
+                            Foreground="{DynamicResource DangerBrush}" />
                 </StackPanel>
             </Border>
         </Grid>
 
-        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="14,12" Margin="0,4,0,0">
+        <!-- 启动状态栏 -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="16,10" Margin="0,10,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -175,22 +190,22 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
-                    <TextBlock Text="{Binding Status}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Status}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
                     <ProgressBar x:Name="LaunchProgress" Maximum="100" Margin="0,8,0,0" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="工具" Style="{StaticResource GhostButton}"
-                            Padding="12,7" Margin="0,0,8,0" Click="OnToolsClick" />
+                            Padding="14,7" Margin="0,0,8,0" Click="OnToolsClick" />
                     <Button Content="取消" Style="{StaticResource GhostButton}"
                             Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="14,7" />
                     <Button Content="启动" Style="{StaticResource PrimaryButton}"
-                            Command="{Binding LaunchCommand}" Padding="22,8" />
+                            Command="{Binding LaunchCommand}" Padding="26,8" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <TextBlock Grid.Row="4" Text="{Binding CrashHint}" TextWrapping="Wrap"
-                   Foreground="#E59A9A" FontSize="11.5" Margin="0,8,0,0" />
+                   Foreground="{DynamicResource DangerBrush}" FontSize="11.5" Margin="0,8,0,0" />
     </Grid>
 </UserControl>

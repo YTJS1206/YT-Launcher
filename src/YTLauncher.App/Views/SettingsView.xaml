@@ -160,18 +160,30 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Button Style="{StaticResource GhostButton}" Padding="0" Tag="bg-1.jpg"
                                             Click="OnBuiltinBackground" Margin="0,0,8,0">
-                                        <Image Source="pack://application:,,,/Assets/bg-1.jpg"
-                                               Width="68" Height="38" Stretch="UniformToFill" />
+                                        <Image Width="68" Height="38" Stretch="UniformToFill">
+                                            <Image.Source>
+                                                <BitmapImage UriSource="pack://application:,,,/Assets/bg-1.jpg"
+                                                             DecodePixelWidth="136" />
+                                            </Image.Source>
+                                        </Image>
                                     </Button>
                                     <Button Style="{StaticResource GhostButton}" Padding="0" Tag="bg-2.jpg"
                                             Click="OnBuiltinBackground" Margin="0,0,8,0">
-                                        <Image Source="pack://application:,,,/Assets/bg-2.jpg"
-                                               Width="68" Height="38" Stretch="UniformToFill" />
+                                        <Image Width="68" Height="38" Stretch="UniformToFill">
+                                            <Image.Source>
+                                                <BitmapImage UriSource="pack://application:,,,/Assets/bg-2.jpg"
+                                                             DecodePixelWidth="136" />
+                                            </Image.Source>
+                                        </Image>
                                     </Button>
                                     <Button Style="{StaticResource GhostButton}" Padding="0" Tag="bg-3.jpg"
                                             Click="OnBuiltinBackground">
-                                        <Image Source="pack://application:,,,/Assets/bg-3.jpg"
-                                               Width="68" Height="38" Stretch="UniformToFill" />
+                                        <Image Width="68" Height="38" Stretch="UniformToFill">
+                                            <Image.Source>
+                                                <BitmapImage UriSource="pack://application:,,,/Assets/bg-3.jpg"
+                                                             DecodePixelWidth="136" />
+                                            </Image.Source>
+                                        </Image>
                                     </Button>
                                 </StackPanel>
 

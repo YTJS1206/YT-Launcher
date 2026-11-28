@@ -5,3 +5,7 @@ runtime/
 *.user
 *.suo
 .vs/
+launcher/App-x64.exe
+launcher/_app/
+launcher/_boot/
+*.log

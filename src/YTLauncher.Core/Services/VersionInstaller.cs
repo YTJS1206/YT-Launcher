@@ -25,6 +25,9 @@ public sealed class VersionInstaller
         set => _manifest.UseMirror = value;
     }
 
+    /// <summary>开了镜像就把官方下载地址换成镜像地址（对镜像地址幂等，重复调用无副作用）。</summary>
+    private string Mirror(string url) => UseMirror ? Endpoints.ToMirror(url) : url;
+
     public VersionInstaller(string root, FileDownloader downloader, ManifestClient manifest)
     {
         Root = Path.GetFullPath(root);
@@ -56,12 +59,12 @@ public sealed class VersionInstaller
         var jobs = new List<DownloadJob>();
 
         if (version.Downloads?.Client is { Url: not null } client)
-            jobs.Add(new DownloadJob(client.Url!, ClientJarPath(id), client.Sha1));
+            jobs.Add(new DownloadJob(Mirror(client.Url!), ClientJarPath(id), client.Sha1));
 
         if (version.Logging?.Client?.File is { Url: not null } logFile)
         {
             var fileName = Path.GetFileName(new Uri(logFile.Url).LocalPath);
-            jobs.Add(new DownloadJob(logFile.Url, Path.Combine(AssetsDir, "log_configs", fileName), logFile.Sha1));
+            jobs.Add(new DownloadJob(Mirror(logFile.Url), Path.Combine(AssetsDir, "log_configs", fileName), logFile.Sha1));
         }
 
         var nativeZips = new List<(string ZipPath, List<string>? Exclude)>();
@@ -73,7 +76,7 @@ public sealed class VersionInstaller
             // 普通 jar（Fabric 这类只给 maven 仓库地址的也在这里补上）
             var resolved = ResolveLibrary(lib);
             if (resolved?.Url is not null)
-                jobs.Add(new DownloadJob(resolved.Url, resolved.Path, resolved.Sha1));
+                jobs.Add(new DownloadJob(Mirror(resolved.Url), resolved.Path, resolved.Sha1));
 
             // natives 分类器：只取当前系统的
             if (lib.Natives is not null &&
@@ -87,7 +90,7 @@ public sealed class VersionInstaller
                     nativeArtifact.Url is not null)
                 {
                     var zipPath = ArtifactPath(nativeArtifact, lib.Name);
-                    jobs.Add(new DownloadJob(nativeArtifact.Url, zipPath, nativeArtifact.Sha1));
+                    jobs.Add(new DownloadJob(Mirror(nativeArtifact.Url), zipPath, nativeArtifact.Sha1));
                     nativeZips.Add((zipPath, lib.Extract?.Exclude));
                 }
             }
@@ -98,7 +101,7 @@ public sealed class VersionInstaller
         if (version.AssetIndex is { Url: not null } indexRef)
         {
             assetIndexPath = Path.Combine(AssetsDir, "indexes", indexRef.Id + ".json");
-            jobs.Add(new DownloadJob(indexRef.Url, assetIndexPath, indexRef.Sha1));
+            jobs.Add(new DownloadJob(Mirror(indexRef.Url), assetIndexPath, indexRef.Sha1));
         }
 
         // ---- 下载主文件 ----
@@ -329,7 +332,7 @@ public sealed class VersionInstaller
         {
             var resolved = ResolveLibrary(lib);
             if (resolved?.Url is null) continue;
-            jobs.Add(new DownloadJob(resolved.Url, resolved.Path, resolved.Sha1));
+            jobs.Add(new DownloadJob(Mirror(resolved.Url), resolved.Path, resolved.Sha1));
         }
 
         jobs = jobs.GroupBy(j => j.Path, StringComparer.OrdinalIgnoreCase)

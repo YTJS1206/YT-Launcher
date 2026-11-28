@@ -3,7 +3,7 @@ using System.Windows.Media;
 
 namespace YTLauncher.App.UI;
 
-/// <summary>运行时换主题：改 App 资源里的画刷，XAML 用 DynamicResource 引用。</summary>
+/// <summary>运行时换主题：改 App 资源里的画刷，XAML 用 DynamicResource 引用。色板对齐 PCL。</summary>
 public static class ThemeManager
 {
     public static readonly (string Name, string Hex)[] Accents =
@@ -22,26 +22,32 @@ public static class ThemeManager
         var accent = Parse(accentHex, Color.FromRgb(0x13, 0x70, 0xF3));
 
         Set("AccentBrush", accent);
-        Set("AccentHoverBrush", Adjust(accent, dark ? 0.18 : -0.12));
+        Set("AccentHoverBrush", Adjust(accent, dark ? 0.16 : -0.12));
+        Set("AccentLightBrush", Blend(accent, dark ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Colors.White, 0.16));
+        Set("AccentSoftBrush", Blend(accent, dark ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Colors.White, 0.08));
 
         if (dark)
         {
-            Set("BgBrush", Color.FromRgb(0x0F, 0x15, 0x20));
-            Set("PanelBrush", Color.FromRgb(0x14, 0x1B, 0x27));
-            Set("CardBrush", Color.FromRgb(0x1A, 0x23, 0x31));
-            Set("CardHoverBrush", Color.FromRgb(0x22, 0x2C, 0x3D));
-            Set("BorderBrush2", Color.FromRgb(0x2A, 0x35, 0x47));
-            Set("TextBrush", Color.FromRgb(0xE6, 0xEC, 0xF5));
-            Set("SubTextBrush", Color.FromRgb(0x8A, 0x97, 0xAB));
+            // PCL 深色：深灰底 + 稍亮的卡片
+            Set("BgBrush", Color.FromRgb(0x1F, 0x1F, 0x1F));
+            Set("PanelBrush", Color.FromRgb(0x2B, 0x2B, 0x2B));
+            Set("CardBrush", Color.FromRgb(0x2B, 0x2B, 0x2B));
+            Set("CardHoverBrush", Color.FromRgb(0x33, 0x3A, 0x44));
+            Set("HoverBrush", Color.FromRgb(0x36, 0x36, 0x36));
+            Set("BorderBrush2", Color.FromRgb(0x40, 0x40, 0x40));
+            Set("TextBrush", Color.FromRgb(0xE0, 0xE0, 0xE0));
+            Set("SubTextBrush", Color.FromRgb(0xA6, 0xA6, 0xA6));
         }
         else
         {
+            // PCL 浅色：灰底 #f5f5f5 + 白卡 + #343d4a 正文
             Set("BgBrush", Color.FromRgb(0xF5, 0xF5, 0xF5));
             Set("PanelBrush", Colors.White);
             Set("CardBrush", Colors.White);
             Set("CardHoverBrush", Color.FromRgb(0xEA, 0xF2, 0xFE));
+            Set("HoverBrush", Color.FromRgb(0xF0, 0xF0, 0xF0));
             Set("BorderBrush2", Color.FromRgb(0xEB, 0xEB, 0xEB));
-            Set("TextBrush", Color.FromRgb(0x33, 0x33, 0x33));
+            Set("TextBrush", Color.FromRgb(0x34, 0x3D, 0x4A));
             Set("SubTextBrush", Color.FromRgb(0x8C, 0x8C, 0x8C));
         }
     }
@@ -74,5 +80,14 @@ public static class ThemeManager
         }
 
         return Color.FromRgb(Channel(color.R), Channel(color.G), Channel(color.B));
+    }
+
+    /// <summary>把 accent 以 alpha 混合到背景色上，得到不透明的浅强调色。</summary>
+    private static Color Blend(Color foreground, Color background, double alpha)
+    {
+        byte Mix(byte fg, byte bg) => (byte)Math.Clamp(fg * alpha + bg * (1 - alpha), 0, 255);
+        return Color.FromRgb(Mix(foreground.R, background.R),
+            Mix(foreground.G, background.G),
+            Mix(foreground.B, background.B));
     }
 }

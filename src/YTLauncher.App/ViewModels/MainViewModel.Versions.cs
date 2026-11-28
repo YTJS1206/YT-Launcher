@@ -21,6 +21,7 @@ public sealed partial class MainViewModel
 {
     // Versions 相关（partial：字段和属性仍在 MainViewModel.cs）
     private bool _versionsLoading;
+    private bool _manifestRefreshing;
     public bool IsVersionsLoading
     {
         get => _versionsLoading;
@@ -35,36 +36,40 @@ public sealed partial class MainViewModel
 
     public ICommand RetryVersionsCommand { get; private set; } = null!;
 
-    private async Task LoadVersionsAsync()
+    private async Task LoadVersionsAsync() => await LoadVersionsCoreAsync(forceRefresh: false);
+
+    /// <summary>用户点「刷新 / 重试」时强制联网。</summary>
+    private async Task ForceRefreshVersionsAsync() => await LoadVersionsCoreAsync(forceRefresh: true);
+
+    private async Task LoadVersionsCoreAsync(bool forceRefresh)
     {
+        // 注意：IsBusy 的判断必须在 IsVersionsLoading 置位之前，否则早退会把加载态永久留在界面上
+        if (IsBusy) return;
+
         IsVersionsLoading = true;
         SetVersionsError(null);
-
-        if (IsBusy) return;
         IsBusy = true;
         Status = "正在获取版本清单…";
         try
         {
-            var manifest = await LoadManifestWithRetryAsync();
-            var installed = Versions.Where(v => v.Installed).Select(v => v.Id)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            Versions.Clear();
+            VersionManifest? manifest = null;
 
-            foreach (var entry in manifest.Versions)
-                Versions.Add(new VersionItem(entry, installed.Contains(entry.Id) || _installer.IsInstalled(entry.Id)));
+            if (!forceRefresh)
+                manifest = await Task.Run(TryReadManifestCache);
 
-            LoadLocalVersions();
-            RefreshRecentVersions();
-            ApplyVersionGrouping();
+            if (manifest is null)
+            {
+                manifest = await LoadManifestWithRetryAsync();
+                SaveManifestCache(manifest);
+            }
+            else
+            {
+                AppendLog("版本清单：使用本地缓存（后台会尝试更新）");
+                _ = RefreshManifestInBackgroundAsync(manifest);
+            }
 
-            NotifyHomeChanged();
-            SelectedVersion ??= Versions.FirstOrDefault(v => v.Id == _settings.LastVersionId)
-                                ?? Versions.FirstOrDefault(v => v.Id == manifest.Latest?.Release);
+            FillVersions(manifest);
 
-            LatestRelease = Versions.FirstOrDefault(v => v.Entry.Type == "release");
-            LatestSnapshot = Versions.FirstOrDefault(v => v.Entry.Type == "snapshot");
-
-            UpdateCounts();
             Status = $"版本清单已加载（最新正式版 {manifest.Latest?.Release}）";
             AppendLog($"版本清单：{Versions.Count} 个版本");
         }
@@ -82,6 +87,141 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>把清单填进列表。批量填充时挂起视图刷新，避免 925 次分组重排。</summary>
+    private bool VersionFilter(object o) => o is VersionItem item && Matches(item);
+
+    private void FillVersions(VersionManifest manifest)
+    {
+        var localIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var completeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        try
+        {
+            if (Directory.Exists(_installer.VersionsDir))
+            {
+                foreach (var dir in Directory.EnumerateDirectories(_installer.VersionsDir))
+                {
+                    var id = Path.GetFileName(dir);
+                    localIds.Add(id);
+                    if (File.Exists(Path.Combine(dir, ".complete"))) completeIds.Add(id);
+                }
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+
+        // 填充期间先摘掉过滤与分组，避免 925 次 Add 每次都触发分组重排；
+        // 不能用 DeferRefresh：Clear 会移除当前项，CollectionView 在延迟刷新期间改当前项会抛异常
+        VersionsView.Filter = null;
+        VersionsView.GroupDescriptions.Clear();
+        VersionsView.SortDescriptions.Clear();
+
+        try
+        {
+            Versions.Clear();
+
+            foreach (var entry in manifest.Versions)
+            {
+                // 目录不存在 = 一定没装；有 .complete 标记直接算装好；
+                // 只有“目录在但缺标记”的老版本才做完整检查，避免对 925 项逐个探测文件
+                var installed = completeIds.Contains(entry.Id) ||
+                                (localIds.Contains(entry.Id) && _installer.IsInstalled(entry.Id));
+
+                Versions.Add(new VersionItem(entry, installed));
+            }
+        }
+        finally
+        {
+            VersionsView.Filter = VersionFilter;
+        }
+
+        LoadLocalVersions();
+        RefreshRecentVersions();
+        ApplyVersionGrouping();
+
+        NotifyHomeChanged();
+        SelectedVersion ??= Versions.FirstOrDefault(v => v.Id == _settings.LastVersionId)
+                            ?? Versions.FirstOrDefault(v => v.Id == manifest.Latest?.Release);
+
+        LatestRelease = Versions.FirstOrDefault(v => v.Entry.Type == "release");
+        LatestSnapshot = Versions.FirstOrDefault(v => v.Entry.Type == "snapshot");
+
+        UpdateCounts();
+    }
+
+    /// <summary>后台静默拉一次新清单，和缓存不同才重填列表；失败不影响首屏。</summary>
+    private async Task RefreshManifestInBackgroundAsync(VersionManifest cached)
+    {
+        if (_manifestRefreshing) return;
+        _manifestRefreshing = true;
+
+        try
+        {
+            var fresh = await LoadManifestWithRetryAsync();
+            SaveManifestCache(fresh);
+
+            if (!string.Equals(fresh.Latest?.Release, cached.Latest?.Release, StringComparison.OrdinalIgnoreCase)
+                || fresh.Versions.Count != cached.Versions.Count)
+            {
+                AppendLog($"版本清单已更新：最新正式版 {fresh.Latest?.Release}");
+                if (!IsBusy) FillVersions(fresh);
+            }
+        }
+        catch (Exception)
+        {
+            // 后台刷新失败就继续用缓存，不打扰用户
+        }
+        finally
+        {
+            _manifestRefreshing = false;
+        }
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions ManifestJsonOptions =
+        new(System.Text.Json.JsonSerializerDefaults.Web);
+
+    private static string ManifestCachePath
+    {
+        get
+        {
+            var dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YTLauncher");
+            return Path.Combine(dir, "manifest-cache.json");
+        }
+    }
+
+    private static VersionManifest? TryReadManifestCache()
+    {
+        try
+        {
+            var path = ManifestCachePath;
+            if (!File.Exists(path)) return null;
+            if (DateTime.UtcNow - File.GetLastWriteTimeUtc(path) > TimeSpan.FromDays(7)) return null;
+
+            var json = File.ReadAllText(path);
+            return System.Text.Json.JsonSerializer.Deserialize<VersionManifest>(json, ManifestJsonOptions);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private static void SaveManifestCache(VersionManifest manifest)
+    {
+        try
+        {
+            var path = ManifestCachePath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path,
+                System.Text.Json.JsonSerializer.Serialize(manifest, ManifestJsonOptions));
+        }
+        catch (Exception)
+        {
+            // 缓存写不进去不影响使用
+        }
+    }
+
     private void SetVersionsError(string? message)
     {
         _versionsError = message;
@@ -90,7 +230,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(HasNoVersionResults));
     }
 
-    /// <summary>清单请求重试 3 次；网络抖动时别让首屏直接空掉。</summary>
+    /// <summary>清单请求重试 3 次；整个流程总预算 15 秒，断网时快速给出提示。</summary>
     private async Task<VersionManifest> LoadManifestWithRetryAsync()
     {
         Exception? last = null;
@@ -99,16 +239,23 @@ public sealed partial class MainViewModel
         // 镜像和官方源交替重试：镜像挂了不能直接把首屏弄空
         var plan = new[] { true, false, true, false, true, false };
 
+        using var total = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
         try
         {
             for (var attempt = 0; attempt < plan.Length; attempt++)
             {
+                if (total.IsCancellationRequested) break;
+
                 _manifest.UseMirror = plan[attempt];
 
                 try
                 {
-                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-                    var manifest = await _manifest.GetManifestAsync(timeout.Token);
+                    using var attemptCts =
+                        CancellationTokenSource.CreateLinkedTokenSource(total.Token);
+                    attemptCts.CancelAfter(TimeSpan.FromSeconds(6));
+
+                    var manifest = await _manifest.GetManifestAsync(attemptCts.Token);
                     AppendLog($"版本清单来自{(plan[attempt] ? "镜像" : "官方源")}");
                     return manifest;
                 }
@@ -117,7 +264,8 @@ public sealed partial class MainViewModel
                     last = ex;
                     AppendLog($"获取版本清单失败（{(plan[attempt] ? "镜像" : "官方源")}）：{ex.Message}");
 
-                    if (attempt < plan.Length - 1) await Task.Delay(400);
+                    if (attempt < plan.Length - 1 && !total.IsCancellationRequested)
+                        await Task.Delay(400).ConfigureAwait(false);
                 }
             }
         }
@@ -127,7 +275,7 @@ public sealed partial class MainViewModel
         }
 
         throw new InvalidOperationException(
-            "获取版本清单多次失败，检查网络后点「刷新」重试：" + last?.Message, last);
+            "获取版本清单多次失败（15 秒内没连上），检查网络后点「刷新」重试：" + last?.Message, last);
     }
 
     private void ApplyVersionGrouping()
