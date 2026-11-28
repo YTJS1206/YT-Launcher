@@ -92,7 +92,7 @@ public partial class MainWindow : Window
 
     private void OnNavInstances(object sender, RoutedEventArgs e) => _vm.ShowInstancesPage();
 
-    private void OnNavMods(object sender, RoutedEventArgs e) => _vm.ShowModsPage();
+
 
     private void OnNavDownload(object sender, RoutedEventArgs e) => _vm.ShowDownloadPage();
 

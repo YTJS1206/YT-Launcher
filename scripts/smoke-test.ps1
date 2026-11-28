@@ -83,10 +83,9 @@ $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
 # ---- 逐个页面 ----
 $pages = @(
     @{ Nav = "启动"; Text = "选好版本后点一下就能进游戏" },
-    @{ Nav = "版本"; Text = "搜索版本号…" },
+    @{ Nav = "版本"; Text = "显示快照" },
     @{ Nav = "下载"; Text = "原版游戏" },
     @{ Nav = "实例"; Text = "这个实例的启动设置" },
-    @{ Nav = "模组"; Text = "打开目录" },
     @{ Nav = "服务器"; Text = "扫描局域网" },
     @{ Nav = "设置"; Text = "游戏目录" }
 )
@@ -95,9 +94,13 @@ foreach ($page in $pages) {
     $nav = Find-ByName $root $page.Nav
     if (-not $nav) { Add-Result ("页面：" + $page.Nav) $false "找不到导航项"; continue }
     $selected = Click-El $nav
-    Start-Sleep -Milliseconds 3000
-    $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
-    $visible = Test-VisibleText $root $page.Text
+    Start-Sleep -Milliseconds 2500
+    $visible = $false
+    for ($try = 0; $try -lt 6; $try++) {
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($hostWindow)
+        if (Test-VisibleText $root $page.Text) { $visible = $true; break }
+        Start-Sleep -Milliseconds 800
+    }
     if ($selected -and $visible) {
         Add-Result ("页面：" + $page.Nav) $true "已切换并渲染"
     } else {

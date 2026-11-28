@@ -126,8 +126,7 @@
                              IsChecked="{Binding IsDownloadPage, Mode=OneWay}" Click="OnNavDownload" />
                 <RadioButton Content="实例" Style="{StaticResource TitleNav}" Tag="{StaticResource IconInstance}"
                              IsChecked="{Binding IsInstancesPage, Mode=OneWay}" Click="OnNavInstances" />
-                <RadioButton Content="模组" Style="{StaticResource TitleNav}" Tag="{StaticResource IconMods}"
-                             IsChecked="{Binding IsModsPage, Mode=OneWay}" Click="OnNavMods" />
+
                 <RadioButton Content="服务器" Style="{StaticResource TitleNav}" Tag="{StaticResource IconServer}"
                              IsChecked="{Binding IsServersPage, Mode=OneWay}" Click="OnNavServers" />
                 <RadioButton Content="设置" Style="{StaticResource TitleNav}" Tag="{StaticResource IconSettings}"

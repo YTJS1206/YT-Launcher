@@ -97,17 +97,95 @@ public sealed partial class MainViewModel
         HasSearchResults = false;
     }
 
-    private async Task SearchModsAsync()
+    /// <summary>切换分类/来源后自动刷一页内容，页面不会空着。</summary>
+    private void RefreshContent()
     {
-        if (SelectedVersion is null)
+        if (!IsContentCategory) return;
+        _ = LoadDefaultContentAsync();
+    }
+
+    /// <summary>拉一页热门内容（不输关键词也能下载）。</summary>
+    private async Task LoadDefaultContentAsync()
+    {
+        if (IsBusy) return;
+
+        if (_downloadType == "world" && _downloadSource != "curseforge")
         {
-            Status = "先选一个版本，才能按版本过滤";
+            ClearSearch();
+            ContentHint = "世界内容只有 CurseForge 提供：先切到 CurseForge，并在设置里填好 API Key";
             return;
         }
 
+        if (_downloadSource == "curseforge" && string.IsNullOrWhiteSpace(_settings.CurseForgeApiKey))
+        {
+            ClearSearch();
+            ContentHint = "CurseForge 需要 API Key：设置 → 下载与账号里填写（console.curseforge.com 免费申请）";
+            return;
+        }
+
+        IsBusy = true;
+        ContentHint = "正在加载热门内容…";
+
+        try
+        {
+            var (game, loader) = InstanceTarget();
+            if (_downloadType != "mod") loader = null;
+
+            SearchResults.Clear();
+
+            if (_downloadSource == "curseforge")
+            {
+                var cf = new CurseForgeService(_settings.CurseForgeApiKey!);
+                var projects = await cf.SearchAsync("", _downloadType, game, loader);
+
+                foreach (var project in projects)
+                {
+                    SearchResults.Add(new DownloadItem("curseforge", project.Id.ToString(),
+                        project.Name,
+                        $"{project.Author} · {project.Downloads / 1000d:0}k 下载",
+                        project.Summary, InstallDownloadAsync));
+                }
+
+                ContentHint = projects.Count == 0 ? "CurseForge 没有返回内容" : $"热门 · {projects.Count} 个";
+            }
+            else
+            {
+                var (hits, total) = await _modrinth.SearchAsync("", game, loader, _downloadType, 20, 0, "downloads");
+                FillModrinthResults(hits);
+                ContentHint = total > 0 ? $"热门 · 共 {total} 个" : "没有拿到内容，稍后重试";
+            }
+
+            HasSearchResults = SearchResults.Count > 0;
+        }
+        catch (Exception ex)
+        {
+            ContentHint = "加载失败：" + ex.Message;
+            AppendLog(ex.ToString());
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void FillModrinthResults(IEnumerable<ModrinthProject> hits)
+    {
+        foreach (var hit in hits)
+        {
+            var stats = hit.Downloads >= 1_000_000
+                ? $"{hit.Author} · {hit.Downloads / 1_000_000d:0.0}M 下载"
+                : $"{hit.Author} · {hit.Downloads / 1000d:0}k 下载";
+
+            SearchResults.Add(new DownloadItem("modrinth", hit.Id, hit.Title, stats,
+                hit.Description, InstallDownloadAsync));
+        }
+    }
+
+    private async Task SearchModsAsync()
+    {
         if (string.IsNullOrWhiteSpace(ModrinthQuery))
         {
-            Status = "输入关键词再搜索";
+            await LoadDefaultContentAsync();
             return;
         }
 
@@ -148,9 +226,9 @@ public sealed partial class MainViewModel
                 }
 
                 HasSearchResults = SearchResults.Count > 0;
-                Status = SearchResults.Count == 0
-                    ? $"CurseForge 没有匹配 {game} 的内容"
-                    : $"CurseForge 找到 {SearchResults.Count} 个结果";
+                ContentHint = SearchResults.Count == 0
+                    ? $"CurseForge 没有匹配 {game ?? "当前版本"} 的内容"
+                    : $"CurseForge · 找到 {SearchResults.Count} 个结果";
                 return;
             }
 
@@ -166,9 +244,10 @@ public sealed partial class MainViewModel
             }
 
             HasSearchResults = SearchResults.Count > 0;
-            Status = SearchResults.Count == 0
-                ? $"没有找到匹配 {game} 的内容"
-                : $"找到 {total} 个结果，显示前 {SearchResults.Count} 个";
+            ContentHint = SearchResults.Count == 0
+                ? $"没有找到匹配 {game ?? "当前版本"} 的内容"
+                : $"搜索「{ModrinthQuery}」· 找到 {total} 个，显示前 {SearchResults.Count} 个";
+            Status = ContentHint;
         }
         catch (Exception ex)
         {
@@ -183,7 +262,18 @@ public sealed partial class MainViewModel
 
     private async Task InstallDownloadAsync(DownloadItem item)
     {
-        if (SelectedVersion is null) return;
+        if (_downloadType == "modpack")
+        {
+            await InstallModpackFromDownloadAsync(item);
+            return;
+        }
+
+        if (SelectedVersion is null)
+        {
+            Status = "先在「版本」页选一个版本，再安装内容";
+            ContentHint = "先在「版本」页选一个版本，内容会装到该版本的目录里";
+            return;
+        }
 
         if (_downloadType == "mod")
         {
@@ -361,5 +451,61 @@ public sealed partial class MainViewModel
         }
 
         await LoadModsAsync();
+    }
+    /// <summary>从 Modrinth 下载 .mrpack 并导入成新实例。</summary>
+    private async Task InstallModpackFromDownloadAsync(DownloadItem item)
+    {
+        if (item.Source == "curseforge")
+        {
+            Status = "CurseForge 整合包暂不支持一键安装，请到网页下载 .mrpack 后拖进启动器";
+            ContentHint = Status;
+            return;
+        }
+
+        string? temp = null;
+        try
+        {
+            IsBusy = true;
+            Status = $"正在准备 {item.Title}…";
+            ContentHint = "正在获取整合包版本…";
+
+            var versions = await _modrinth.GetVersionsAsync(item.ProjectId, null, null);
+            var version = versions.FirstOrDefault(v => v.VersionType == "release") ?? versions.FirstOrDefault()
+                          ?? throw new InvalidOperationException("这个整合包没有可下载的版本");
+            var file = version.Files.FirstOrDefault()
+                       ?? throw new InvalidOperationException("整合包缺少下载文件");
+
+            temp = Path.Combine(Path.GetTempPath(), "YTLauncher-" + file.SafeFileName);
+            Status = $"正在下载整合包 {version.VersionNumber}（{file.Size / 1024d / 1024d:0.0} MB）…";
+
+            using (var downloader = new FileDownloader())
+                await downloader.DownloadAsync(file.Url, temp, file.Sha1);
+        }
+        catch (Exception ex)
+        {
+            Status = "整合包下载失败：" + ex.Message;
+            ContentHint = Status;
+            AppendLog(ex.ToString());
+            return;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        try
+        {
+            ContentHint = "正在导入整合包…";
+            await ImportModpackFromFileAsync(temp);
+        }
+        catch (Exception ex)
+        {
+            Status = "整合包导入失败：" + ex.Message;
+            AppendLog(ex.ToString());
+        }
+        finally
+        {
+            try { if (temp is not null) File.Delete(temp); } catch (Exception) { }
+        }
     }
 }

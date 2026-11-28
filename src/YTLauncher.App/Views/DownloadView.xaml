@@ -8,9 +8,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="下载" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="下载" Style="{StaticResource PageTitle}" />
             <TextBlock Text="原版游戏、模组、整合包、资源包、光影、世界"
-                       FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,3,0,0" />
+                       FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,4,0,0" />
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -26,10 +26,11 @@
                     <RadioButton Content="原版游戏" Style="{StaticResource NavButton}"
                                  IsChecked="{Binding IsGameCategory, Mode=OneWay}"
                                  Click="OnCategoryGame" />
-                    <RadioButton Content="Mod" Style="{StaticResource NavButton}"
+                    <RadioButton Content="模组" Style="{StaticResource NavButton}"
                                  IsChecked="{Binding IsDownloadMods, Mode=OneWay}"
                                  Click="OnCategoryMods" />
                     <RadioButton Content="整合包" Style="{StaticResource NavButton}"
+                                 IsChecked="{Binding IsDownloadModpacks, Mode=OneWay}"
                                  Click="OnCategoryModpacks" />
                     <RadioButton Content="资源包" Style="{StaticResource NavButton}"
                                  IsChecked="{Binding IsDownloadPacks, Mode=OneWay}"
@@ -69,12 +70,12 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding LatestRelease.Id}" FontSize="13.5"
                                                    FontWeight="SemiBold" />
-                                        <TextBlock Text="最新正式版" FontSize="11"
+                                        <TextBlock Text="最新正式版" FontSize="11.5"
                                                    Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
                                     </StackPanel>
 
                                     <Button Grid.Column="2" Content="安装" Style="{StaticResource GhostButton}"
-                                            Padding="16,5" FontSize="12" VerticalAlignment="Center"
+                                            Padding="18,6" FontSize="12.5" VerticalAlignment="Center"
                                             Click="OnInstallLatestRelease" />
                                 </Grid>
 
@@ -95,12 +96,12 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding LatestSnapshot.Id}" FontSize="13.5"
                                                    FontWeight="SemiBold" />
-                                        <TextBlock Text="最新预览版" FontSize="11"
+                                        <TextBlock Text="最新预览版" FontSize="11.5"
                                                    Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
                                     </StackPanel>
 
                                     <Button Grid.Column="2" Content="安装" Style="{StaticResource GhostButton}"
-                                            Padding="16,5" FontSize="12" VerticalAlignment="Center"
+                                            Padding="18,6" FontSize="12.5" VerticalAlignment="Center"
                                             Click="OnInstallLatestSnapshot" />
                                 </Grid>
                             </StackPanel>
@@ -124,7 +125,7 @@
                                                                     <TextBlock Text="{Binding Name}" FontSize="12"
                                                                                FontWeight="SemiBold"
                                                                                Foreground="{DynamicResource SubTextBrush}" />
-                                                                    <TextBlock Text="{Binding ItemCount}" FontSize="11"
+                                                                    <TextBlock Text="{Binding ItemCount}" FontSize="11.5"
                                                                                Foreground="{DynamicResource SubTextBrush}"
                                                                                Margin="6,0,0,0" Opacity="0.7" />
                                                                 </StackPanel>
@@ -152,13 +153,13 @@
                                                Margin="0,0,10,0" VerticalAlignment="Center" />
 
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Id}" FontSize="13.5" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding Subtitle}" FontSize="11"
+                                            <TextBlock Text="{Binding Id}" FontSize="14" FontWeight="SemiBold" FontFamily="{StaticResource UiFontDisplay}" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11.5"
                                                        Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
                                         </StackPanel>
 
                                         <Button Grid.Column="2" Content="安装" Style="{StaticResource GhostButton}"
-                                                Padding="14,5" FontSize="12" VerticalAlignment="Center"
+                                                Padding="18,6" FontSize="12.5" VerticalAlignment="Center"
                                                 Click="OnInstallVersionRow"
                                                 Visibility="{Binding Installed, Converter={StaticResource InverseBoolToVis}}" />
                                     </Grid>
@@ -193,10 +194,29 @@
                                 Padding="12,5" FontSize="12" Margin="8,0,0,0"
                                 Command="{Binding ClearSearchCommand}"
                                 Visibility="{Binding HasSearchResults, Converter={StaticResource BoolToVis}}" />
-                        <TextBox Text="{Binding ModrinthQuery, UpdateSourceTrigger=PropertyChanged}" />
+                        <Grid>
+                            <TextBox Text="{Binding ModrinthQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="输入关键词后点搜索；留空显示热门内容" />
+                            <TextBlock Text="搜索模组 / 整合包 / 资源包…" FontSize="12.5" Margin="13,0,0,0"
+                                       Foreground="{DynamicResource SubTextBrush}" IsHitTestVisible="False"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ModrinthQuery}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
                     </DockPanel>
 
-                    <ListBox Grid.Row="2" ItemsSource="{Binding SearchResults}">
+                    <TextBlock Grid.Row="2" Text="{Binding ContentHint}" FontSize="11.5" Margin="2,0,0,6"
+                           Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Top" />
+                    <ListBox Grid.Row="2" ItemsSource="{Binding SearchResults}" Margin="0,22,0,0">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid>
@@ -215,7 +235,7 @@
                                     </StackPanel>
 
                                     <Button Grid.Column="1" Content="安装" Style="{StaticResource GhostButton}"
-                                            Padding="14,5" FontSize="12" VerticalAlignment="Center"
+                                            Padding="18,6" FontSize="12.5" VerticalAlignment="Center"
                                             Command="{Binding InstallCommand}" />
                                 </Grid>
                             </DataTemplate>

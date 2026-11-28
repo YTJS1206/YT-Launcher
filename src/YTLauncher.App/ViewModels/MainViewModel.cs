@@ -506,6 +506,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     {
         DownloadSource = source;
         ClearSearch();
+        RefreshContent();
     }
 
     public string CurseForgeApiKey
@@ -545,10 +546,12 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
         _downloadType = category;
         OnPropertyChanged(nameof(IsDownloadMods));
+        OnPropertyChanged(nameof(IsDownloadModpacks));
         OnPropertyChanged(nameof(IsDownloadPacks));
         OnPropertyChanged(nameof(IsDownloadShaders));
         OnPropertyChanged(nameof(IsDownloadWorlds));
         ClearSearch();
+        RefreshContent();
     }
 
     private VersionItem? _latestRelease;
@@ -573,6 +576,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         {
             if (!Set(ref _downloadType, value)) return;
             OnPropertyChanged(nameof(IsDownloadMods));
+            OnPropertyChanged(nameof(IsDownloadModpacks));
             OnPropertyChanged(nameof(IsDownloadPacks));
             OnPropertyChanged(nameof(IsDownloadShaders));
             OnPropertyChanged(nameof(IsDownloadWorlds));
@@ -580,6 +584,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     }
 
     public bool IsDownloadMods => _downloadType == "mod";
+    public bool IsDownloadModpacks => _downloadType == "modpack";
     public bool IsDownloadPacks => _downloadType == "resourcepack";
     public bool IsDownloadShaders => _downloadType == "shader";
     public bool IsDownloadWorlds => _downloadType == "world";
@@ -588,6 +593,15 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     {
         DownloadType = type;
         ClearSearch();
+        RefreshContent();
+    }
+
+    private string _contentHint = "";
+    /// <summary>内容区顶部的提示（热门/结果数/未选版本等）。</summary>
+    public string ContentHint
+    {
+        get => _contentHint;
+        set => Set(ref _contentHint, value);
     }
 
     private bool _hasSearchResults;
@@ -911,7 +925,11 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
     public void ShowHomePage() => SetPage(0);
     public void ShowVersionsPage() => SetPage(1);
-    public void ShowDownloadPage() => SetPage(4);
+        public void ShowDownloadPage()
+    {
+        SetPage(4);
+        if (IsContentCategory) RefreshContent();
+    }
     public void ShowSettingsPage() => SetPage(6);
 
     public void ShowServersPage()

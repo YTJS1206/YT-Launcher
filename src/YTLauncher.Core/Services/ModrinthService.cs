@@ -85,7 +85,7 @@ public sealed class ModrinthService
 
     public async Task<(List<ModrinthProject> Hits, int Total)> SearchAsync(
         string query, string? gameVersion, string? loader, string projectType = "mod",
-        int limit = 20, int offset = 0, CancellationToken ct = default)
+        int limit = 20, int offset = 0, string index = "relevance", CancellationToken ct = default)
     {
         var facets = new List<List<string>> { new() { $"project_type:{projectType}" } };
         if (!string.IsNullOrEmpty(gameVersion)) facets.Add(new() { $"versions:{gameVersion}" });
@@ -93,7 +93,7 @@ public sealed class ModrinthService
 
         var url = $"{BaseUrl}/search?query={Uri.EscapeDataString(query)}" +
                   $"&facets={Uri.EscapeDataString(JsonSerializer.Serialize(facets))}" +
-                  $"&limit={limit}&offset={offset}&index=relevance";
+                  $"&limit={limit}&offset={offset}&index={index}";
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(25));
