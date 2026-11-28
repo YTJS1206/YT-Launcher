@@ -360,22 +360,7 @@ namespace YTLauncher.Boot
             {
                 if (stream == null) throw new InvalidOperationException("exe 里没有找到启动器本体");
 
-                var length = stream.Length;
-
-                // 缓存里已有同样大小的副本就直接复用：不读资源、不哈希、不写盘
-                try
-                {
-                    foreach (var cached in Directory.GetFiles(cacheDir, "YTLauncher.App-*.exe"))
-                    {
-                        if (new FileInfo(cached).Length == length) return cached;
-                    }
-                }
-                catch (Exception)
-                {
-                    // 枚举失败就当没有缓存，继续走完整流程
-                }
-
-                // 没有缓存才流式哈希命名（不再整块读进内存再 ToArray 双拷贝）
+                // 按内容哈希命名（不能只看文件大小：不同构建可能刚好一样大，会误用旧缓存）
                 string hash;
 
                 using (var sha = SHA256.Create())
