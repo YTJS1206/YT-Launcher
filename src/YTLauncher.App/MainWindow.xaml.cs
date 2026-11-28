@@ -1,16 +1,20 @@
-using System.ComponentModel;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using Microsoft.Win32;
 using YTLauncher.App.UI;
 using YTLauncher.App.ViewModels;
+using YTLauncher.App.Views;
 
 namespace YTLauncher.App;
 
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm;
+
+    /// <summary>已创建的页面（按需创建，切换时只改可见性，不重建控件树）。</summary>
+    private readonly Dictionary<int, FrameworkElement> _pages = new();
+
+    private int _currentPage = -1;
 
     public MainWindow()
     {
@@ -21,8 +25,8 @@ public partial class MainWindow : Window
 
         Loaded += async (_, _) =>
         {
-            Animations.FadeSlideIn(RootGrid, 8, 320);
-            Animations.PageIn(HomePage);
+            Animations.FadeSlideIn(RootGrid, 6, 200);
+            ShowPage(0, animate: false);
             await _vm.InitializeAsync();
         };
 
@@ -33,7 +37,7 @@ public partial class MainWindow : Window
     private const double DefaultWidth = 1000;
     private const double DefaultHeight = 640;
 
-    /// <summary>默认按 PCL 那种紧凑尺寸打开，并限制在屏幕可用区域内。</summary>
+    /// <summary>默认紧凑尺寸，并限制在屏幕可用区域内。</summary>
     private void ApplyWindowSize()
     {
         var work = SystemParameters.WorkArea;
@@ -42,6 +46,109 @@ public partial class MainWindow : Window
         Left = work.Left + (work.Width - Width) / 2;
         Top = work.Top + (work.Height - Height) / 2;
     }
+
+    // ---------- 页面管理 ----------
+
+    private FrameworkElement CreatePage(int index) => index switch
+    {
+        0 => new HomeView(),
+        1 => new VersionsView(),
+        2 => new InstancesView(),
+        3 => new ModsView(),
+        4 => new DownloadView(),
+        5 => new ServersView(),
+        6 => new SettingsView(),
+        _ => throw new ArgumentOutOfRangeException(nameof(index))
+    };
+
+    /// <summary>切到指定页面；页面第一次访问时才创建，之后只切可见性。</summary>
+    private void ShowPage(int index, bool animate = true)
+    {
+        if (_currentPage == index) return;
+
+        if (!_pages.TryGetValue(index, out var page))
+        {
+            page = CreatePage(index);
+            page.Visibility = Visibility.Collapsed;
+            PageHost.Children.Add(page);
+            _pages[index] = page;
+        }
+
+        foreach (var pair in _pages)
+            pair.Value.Visibility = pair.Key == index ? Visibility.Visible : Visibility.Collapsed;
+
+        _currentPage = index;
+
+        // 首帧动画只做合成层属性（透明度 + 位移），不触发布局
+        if (animate) Animations.PageIn(page);
+    }
+
+    private void OnNavHome(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage == 0) return;
+        _vm.ShowHomePage();
+        ShowPage(0);
+    }
+
+    private void OnNavVersions(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage == 1) return;
+        _vm.ShowVersionsPage();
+        ShowPage(1);
+    }
+
+    private void OnNavInstances(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage == 2) return;
+        _vm.ShowInstancesPage();
+        ShowPage(2);
+    }
+
+    private void OnNavMods(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage == 3) return;
+        _vm.ShowModsPage();
+        ShowPage(3);
+    }
+
+    private void OnNavDownload(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage == 4) return;
+        _vm.ShowDownloadPage();
+        ShowPage(4);
+    }
+
+    private void OnNavServers(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage == 5) return;
+        _vm.ShowServersPage();
+        ShowPage(5);
+    }
+
+    private void OnNavSettings(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage == 6) return;
+        _vm.ShowSettingsPage();
+        ShowPage(6);
+    }
+
+    private void OnQuickVersion(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: VersionItem item }) return;
+
+        _vm.SelectedVersion = item;
+        _vm.ShowVersionsPage();
+        ShowPage(1);
+    }
+
+    // ---------- 窗口操作 ----------
+
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnMaximizeClick(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 
     private void OnOpenGameFolder(object sender, RoutedEventArgs e)
     {
@@ -62,40 +169,21 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnMinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-
-    private void OnMaximizeClick(object sender, RoutedEventArgs e) =>
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
-
-    private void OnQuickVersion(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { DataContext: VersionItem item }) return;
-
-        _vm.SelectedVersion = item;
-        _vm.ShowVersionsPage();
-    }
-
     private void OnSwitchAccountClick(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button button) return;
+        if (sender is not Button button) return;
 
-        var menu = new System.Windows.Controls.ContextMenu();
+        var menu = new ContextMenu();
 
         if (_vm.Accounts.Count == 0)
         {
-            menu.Items.Add(new System.Windows.Controls.MenuItem
-            {
-                Header = "还没有登录过账号",
-                IsEnabled = false
-            });
+            menu.Items.Add(new MenuItem { Header = "还没有登录过账号", IsEnabled = false });
         }
         else
         {
             foreach (var account in _vm.Accounts)
             {
-                var item = new System.Windows.Controls.MenuItem
+                var item = new MenuItem
                 {
                     Header = account.PlayerName,
                     IsChecked = account.PlayerName == _vm.AccountName
@@ -111,47 +199,7 @@ public partial class MainWindow : Window
         menu.IsOpen = true;
     }
 
-    private void OnNavHome(object sender, RoutedEventArgs e)
-    {
-        if (_vm.IsHomePage) return;
-        _vm.ShowHomePage();
-        Animations.PageIn(HomePage);
-    }
-
-    private void OnNavVersions(object sender, RoutedEventArgs e)
-    {
-        if (_vm.IsVersionsPage) return;
-        _vm.ShowVersionsPage();
-        Animations.PageIn(VersionsPage);
-    }
-
-    private void OnNavServers(object sender, RoutedEventArgs e)
-    {
-        if (_vm.IsServersPage) return;
-        _vm.ShowServersPage();
-        Animations.PageIn(ServersPage);
-    }
-
-    private void OnNavInstances(object sender, RoutedEventArgs e)
-    {
-        if (_vm.IsInstancesPage) return;
-        _vm.ShowInstancesPage();
-        Animations.PageIn(InstancesPage);
-    }
-
-    private void OnNavMods(object sender, RoutedEventArgs e)
-    {
-        if (_vm.IsModsPage) return;
-        _vm.ShowModsPage();
-        Animations.PageIn(ModsPage);
-    }
-
-    private void OnNavDownload(object sender, RoutedEventArgs e)
-    {
-        if (_vm.IsDownloadPage) return;
-        _vm.ShowDownloadPage();
-        Animations.PageIn(DownloadPage);
-    }
+    // ---------- 拖放导入 ----------
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
@@ -178,12 +226,4 @@ public partial class MainWindow : Window
             MessageBox.Show(ex.Message, "导入失败", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
-
-    private void OnNavSettings(object sender, RoutedEventArgs e)
-    {
-        if (_vm.IsSettingsPage) return;
-        _vm.ShowSettingsPage();
-        Animations.PageIn(SettingsPage);
-    }
-
 }

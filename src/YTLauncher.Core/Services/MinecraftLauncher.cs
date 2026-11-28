@@ -121,7 +121,7 @@ public sealed class MinecraftLauncher
             ["auth_xuid"] = auth.Xuid ?? "",
             // 1.6 及更早用 --session token:<token>:<uuid>
             ["auth_session"] = $"token:{auth.AccessToken}:{auth.Uuid}",
-            ["user_type"] = "msa",
+            ["user_type"] = auth.UserType,
             ["clientid"] = "",
             ["user_properties"] = "{}",
             ["version_name"] = version.Id,

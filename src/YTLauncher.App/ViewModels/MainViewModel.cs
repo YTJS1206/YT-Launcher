@@ -28,7 +28,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private JavaInstaller _javaInstaller;
 
     private readonly List<string> _logLines = new();
-    private const int LogLineLimit = 5000;
+    private const int LogLineLimit = 2000;
 
     // 日志每行都刷 TextBox 会拖垮 UI，合并成定时刷新
     private readonly DispatcherTimer _logTimer;
@@ -52,7 +52,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
         _logTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
-            Interval = TimeSpan.FromMilliseconds(120)
+            Interval = TimeSpan.FromMilliseconds(250)
         };
         _logTimer.Tick += (_, _) =>
         {
@@ -1200,18 +1200,78 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
     // ---------- 登录 ----------
 
+    private bool _loggingIn;
+
     private async Task LoginAsync()
     {
-        if (IsBusy) return;
-        IsBusy = true;
+        // 登录不受 IsBusy（下载/启动任务）影响，否则启动器刚打开时点登录会毫无反应
+        if (_loggingIn) return;
+        _loggingIn = true;
         try
         {
-            await LoginInternalAsync();
+            await LoginFlowAsync();
         }
         finally
         {
-            IsBusy = false;
+            _loggingIn = false;
         }
+    }
+
+    /// <summary>弹登录方式选择框，按选择走微软 / 第三方验证 / 离线。</summary>
+    private async Task<bool> LoginFlowAsync()
+    {
+        var request = LoginDialog.Show(Application.Current?.MainWindow);
+        if (request is null) return false;
+
+        try
+        {
+            switch (request.Kind)
+            {
+                case LoginKind.Microsoft:
+                    return await LoginInternalAsync();
+
+                case LoginKind.Offline:
+                {
+                    var auth = OfflineAuth.Create(request.Name);
+                    ApplyAccount(auth, "离线");
+                    return true;
+                }
+
+                case LoginKind.Authlib:
+                {
+                    Status = "正在登录第三方验证服务器…";
+                    using var authlib = new AuthlibAuth();
+                    var auth = await authlib.AuthenticateAsync(request.Server, request.User, request.Password);
+                    ApplyAccount(auth, "第三方验证");
+                    return true;
+                }
+
+                default:
+                    return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Status = "登录失败：" + ex.Message;
+            AppendLog(ex.ToString());
+            return false;
+        }
+    }
+
+    /// <summary>登录成功后统一收尾：设置当前账号、加入账号列表、刷新 UI。</summary>
+    private void ApplyAccount(AuthResult auth, string methodLabel)
+    {
+        _auth = auth;
+        AccountName = auth.PlayerName;
+        Status = $"已登录：{auth.PlayerName}（{methodLabel}）";
+
+        // 只有微软正版账号才去拉皮肤，离线和第三方验证没有 Mojang 接口权限
+        if (auth.UserType == "msa") _ = RefreshSkinAsync();
+
+        var existing = Accounts.FirstOrDefault(a => a.Uuid == auth.Uuid);
+        if (existing is null) Accounts.Add(auth);
+        NotifyHomeChanged();
+        AppendLog($"登录成功：{auth.PlayerName} ({auth.Uuid}) · {methodLabel}");
     }
 
     private async Task<bool> LoginInternalAsync()
@@ -1252,16 +1312,8 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
             AppendLog($"登录代码：{info.UserCode} → {info.VerificationUri}");
 
             var progress = new Progress<string>(s => Status = s);
-            _auth = await auth.WaitForLoginAsync(info, progress);
-
-            AccountName = _auth.PlayerName;
-            Status = $"已登录：{_auth.PlayerName}";
-            _ = RefreshSkinAsync();
-
-            var existing = Accounts.FirstOrDefault(a => a.Uuid == _auth.Uuid);
-            if (existing is null) Accounts.Add(_auth);
-            NotifyHomeChanged();
-            AppendLog($"登录成功：{_auth.PlayerName} ({_auth.Uuid})");
+            var result = await auth.WaitForLoginAsync(info, progress);
+            ApplyAccount(result, "微软正版");
             return true;
         }
         catch (Exception ex)

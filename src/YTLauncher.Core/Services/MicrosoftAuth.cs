@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace YTLauncher.Core.Services;
 
-public sealed record AuthResult(string PlayerName, string Uuid, string AccessToken, string? Xuid = null);
+public sealed record AuthResult(string PlayerName, string Uuid, string AccessToken, string? Xuid = null, string UserType = "msa");
 
 public sealed record DeviceCodeInfo(
     string DeviceCode,

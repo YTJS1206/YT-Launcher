@@ -351,7 +351,7 @@ public sealed partial class MainViewModel
         {
             if (_auth is null)
             {
-                var ok = await LoginInternalAsync();
+                var ok = await LoginFlowAsync();
                 if (!ok) return;
             }
 
