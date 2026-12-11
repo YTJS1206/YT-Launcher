@@ -175,7 +175,27 @@
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="角色名" VerticalAlignment="Center"
                                FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,10,0" />
-                    <TextBox x:Name="TxtPlayerName" Grid.Row="0" Grid.Column="1" Text="Player" MaxLength="16" />
+                    <Grid Grid.Row="0" Grid.Column="1">
+                        <TextBox x:Name="TxtPlayerName" Text="Player" MaxLength="16"
+                                 Foreground="{DynamicResource TextBrush}"
+                                 FontSize="13" />
+                        <!-- 空内容时的提示（正常有默认名字，不会显示） -->
+                        <TextBlock Text="请输入角色名" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource SubTextBrush}"
+                                   FontSize="12.5" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   Visibility="Collapsed">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=TxtPlayerName}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
                     <TextBlock Grid.Row="1" Grid.ColumnSpan="2" TextWrapping="Wrap" FontSize="11"
                                Foreground="{DynamicResource SubTextBrush}" Margin="0,8,0,0"
                                Text="离线 UUID 由角色名按标准 OfflinePlayer 算法生成，同一个名字每次结果一致。" />

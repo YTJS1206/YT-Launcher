@@ -1413,7 +1413,8 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     /// <summary>弹登录方式选择框，按选择走微软 / 第三方验证 / 离线。</summary>
     private async Task<bool> LoginFlowAsync()
     {
-        var request = LoginDialog.Show(Application.Current?.MainWindow);
+        var request = LoginDialog.Show(Application.Current?.MainWindow,
+            IsLoggedIn ? AccountName : Accounts.LastOrDefault()?.PlayerName);
         if (request is null) return false;
 
         try

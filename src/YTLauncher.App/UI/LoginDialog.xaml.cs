@@ -22,21 +22,35 @@ public partial class LoginDialog : Window
 {
     public LoginRequest? Request { get; private set; }
 
-    public LoginDialog()
+    public LoginDialog(string? defaultPlayerName = null)
     {
         InitializeComponent();
 
         OptMicrosoft.Checked += (_, _) => UpdatePanels();
         OptAuthlib.Checked += (_, _) => UpdatePanels();
-        OptOffline.Checked += (_, _) => UpdatePanels();
+        OptOffline.Checked += (_, _) =>
+        {
+            UpdatePanels();
+            // 切到离线登录时直接定位到角色名，省得再点一次
+            Dispatcher.BeginInvoke(() =>
+            {
+                TxtPlayerName.Focus();
+                TxtPlayerName.SelectAll();
+            }, System.Windows.Threading.DispatcherPriority.Input);
+        };
+
+        if (!string.IsNullOrWhiteSpace(defaultPlayerName))
+        {
+            TxtPlayerName.Text = defaultPlayerName.Trim();
+        }
 
         UpdatePanels();
     }
 
     /// <summary>弹出登录框；取消返回 null。</summary>
-    public static LoginRequest? Show(Window? owner)
+    public static LoginRequest? Show(Window? owner, string? defaultPlayerName = null)
     {
-        var dialog = new LoginDialog();
+        var dialog = new LoginDialog(defaultPlayerName);
         if (owner is not null)
         {
             dialog.Owner = owner;
