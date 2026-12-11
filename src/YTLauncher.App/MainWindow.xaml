@@ -102,10 +102,20 @@
     <Grid x:Name="RootGrid" Background="{DynamicResource BgBrush}">
         <!-- ================= 背景：壁纸 + 渐变遮罩 + 极光光斑 ================= -->
         <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <!-- 默认内置壁纸（没有自定义背景时显示） -->
             <Image Source="Assets/bg-1.jpg" Stretch="UniformToFill" Opacity="0.75"
-                   RenderOptions.BitmapScalingMode="HighQuality">
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   Visibility="{Binding HasBackground, Converter={StaticResource InverseBoolToVis}}">
                 <Image.Effect>
                     <BlurEffect Radius="26" RenderingBias="Performance" />
+                </Image.Effect>
+            </Image>
+            <!-- 玩家在设置里选的背景图（内置背景或本地图片） -->
+            <Image Source="{Binding BackgroundImageSource}" Stretch="UniformToFill" Opacity="0.9"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   Visibility="{Binding HasBackground, Converter={StaticResource BoolToVis}}">
+                <Image.Effect>
+                    <BlurEffect Radius="2" RenderingBias="Performance" />
                 </Image.Effect>
             </Image>
             <Rectangle Fill="{DynamicResource WindowOverlayBrush}" />

@@ -6,6 +6,9 @@ namespace YTLauncher.App.UI;
 /// <summary>运行时换主题：改 App 资源里的画刷，XAML 用 DynamicResource 引用。色板对齐 PCL。</summary>
 public static class ThemeManager
 {
+    private static bool _dark = true;
+    private static Color _accent = Color.FromRgb(0x13, 0x70, 0xF3);
+
     public static readonly (string Name, string Hex)[] Accents =
     {
         ("蓝", "#1370F3"),
@@ -20,6 +23,8 @@ public static class ThemeManager
     {
         var dark = !string.Equals(mode, "light", StringComparison.OrdinalIgnoreCase);
         var accent = Parse(accentHex, Color.FromRgb(0x13, 0x70, 0xF3));
+        _dark = dark;
+        _accent = accent;
 
         Set("AccentBrush", accent);
         Set("AccentHoverBrush", Adjust(accent, dark ? 0.16 : -0.12));
@@ -48,12 +53,12 @@ public static class ThemeManager
         {
             // 亮色：浅灰蓝底 + 白卡片
             Set("BgBrush", Color.FromRgb(0xF1, 0xF4, 0xFA));
-            Set("WindowPanelBrush", Color.FromArgb(0xF2, 0xFF, 0xFF, 0xFF));
-            Set("SidebarBrush", Color.FromArgb(0xE6, 0xF7, 0xF9, 0xFE));
+            Set("WindowPanelBrush", Color.FromArgb(0xD8, 0xFF, 0xFF, 0xFF));
+            Set("SidebarBrush", Color.FromArgb(0xA8, 0xF5, 0xF8, 0xFD));
             SetBrush("WindowOverlayBrush", Gradient(
-                Color.FromArgb(0xE8, 0xF4, 0xF7, 0xFC),
-                Color.FromArgb(0xF2, 0xED, 0xF2, 0xFA),
-                Color.FromArgb(0xFA, 0xF3, 0xF6, 0xFB)));
+                Color.FromArgb(0x80, 0xF4, 0xF7, 0xFC),
+                Color.FromArgb(0x90, 0xED, 0xF2, 0xFA),
+                Color.FromArgb(0xA0, 0xF3, 0xF6, 0xFB)));
             Set("PanelBrush", Colors.White);
             Set("CardBrush", Colors.White);
             Set("CardHoverBrush", Color.FromRgb(0xEC, 0xF2, 0xFF));
@@ -61,6 +66,38 @@ public static class ThemeManager
             Set("BorderBrush2", Color.FromRgb(0xDF, 0xE6, 0xF1));
             Set("TextBrush", Color.FromRgb(0x1B, 0x24, 0x37));
             Set("SubTextBrush", Color.FromRgb(0x6B, 0x7A, 0x93));
+        }
+    }
+
+    /// <summary>
+    /// 有自定义背景图时，把面板调得更透一点，让背景图能明显透出来；
+    /// 清除背景后恢复默认不透明度。
+    /// </summary>
+    public static void SetBackgroundVisible(bool visible)
+    {
+        if (_dark)
+        {
+            Set("WindowPanelBrush", Color.FromArgb(visible ? (byte)0x9C : (byte)0xC4, 0x10, 0x1A, 0x2E));
+            Set("SidebarBrush", Color.FromArgb(visible ? (byte)0x74 : (byte)0xA6, 0x0B, 0x12, 0x22));
+            SetBrush("WindowOverlayBrush", visible
+                ? Gradient(Color.FromArgb(0x70, 0x0A, 0x10, 0x20),
+                    Color.FromArgb(0x88, 0x0E, 0x18, 0x30),
+                    Color.FromArgb(0xA0, 0x0A, 0x10, 0x20))
+                : Gradient(Color.FromArgb(0xB8, 0x0A, 0x10, 0x20),
+                    Color.FromArgb(0xD0, 0x0E, 0x18, 0x30),
+                    Color.FromArgb(0xF2, 0x0A, 0x10, 0x20)));
+        }
+        else
+        {
+            Set("WindowPanelBrush", Color.FromArgb(visible ? (byte)0xB0 : (byte)0xD8, 0xFF, 0xFF, 0xFF));
+            Set("SidebarBrush", Color.FromArgb(visible ? (byte)0x78 : (byte)0xA8, 0xF5, 0xF8, 0xFD));
+            SetBrush("WindowOverlayBrush", visible
+                ? Gradient(Color.FromArgb(0x60, 0xF4, 0xF7, 0xFC),
+                    Color.FromArgb(0x74, 0xED, 0xF2, 0xFA),
+                    Color.FromArgb(0x8C, 0xF3, 0xF6, 0xFB))
+                : Gradient(Color.FromArgb(0x80, 0xF4, 0xF7, 0xFC),
+                    Color.FromArgb(0x90, 0xED, 0xF2, 0xFA),
+                    Color.FromArgb(0xA0, 0xF3, 0xF6, 0xFB)));
         }
     }
 

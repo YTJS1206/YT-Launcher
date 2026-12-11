@@ -868,6 +868,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         {
             if (!Set(ref _backgroundSource, value)) return;
             OnPropertyChanged(nameof(HasBackground));
+            try
+            {
+                UI.ThemeManager.SetBackgroundVisible(value is not null);
+            }
+            catch (Exception)
+            {
+                // 主题未初始化时忽略
+            }
         }
     }
 
@@ -907,6 +915,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         if (string.IsNullOrWhiteSpace(path))
         {
             BackgroundImageSource = null;
+            UI.ThemeManager.SetBackgroundVisible(false);
             return;
         }
 
