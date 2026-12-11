@@ -28,27 +28,29 @@ public static class ThemeManager
 
         if (dark)
         {
-            // PCL 深色：深灰底 + 稍亮的卡片
-            Set("BgBrush", Color.FromRgb(0x1F, 0x1F, 0x1F));
-            Set("PanelBrush", Color.FromRgb(0x2B, 0x2B, 0x2B));
-            Set("CardBrush", Color.FromRgb(0x2B, 0x2B, 0x2B));
-            Set("CardHoverBrush", Color.FromRgb(0x33, 0x3A, 0x44));
-            Set("HoverBrush", Color.FromRgb(0x36, 0x36, 0x36));
-            Set("BorderBrush2", Color.FromRgb(0x40, 0x40, 0x40));
-            Set("TextBrush", Color.FromRgb(0xE0, 0xE0, 0xE0));
-            Set("SubTextBrush", Color.FromRgb(0xA6, 0xA6, 0xA6));
+            // 暗色 · 极光玻璃：深海军蓝底 + 略亮卡片 + 冷色描边
+            Set("BgBrush", Color.FromRgb(0x0A, 0x10, 0x20));
+            Set("WindowPanelBrush", Color.FromArgb(0xC4, 0x10, 0x1A, 0x2E));
+            Set("PanelBrush", Color.FromRgb(0x10, 0x1A, 0x2E));
+            Set("CardBrush", Color.FromRgb(0x13, 0x1D, 0x33));
+            Set("CardHoverBrush", Color.FromRgb(0x1A, 0x28, 0x46));
+            Set("HoverBrush", Color.FromRgb(0x18, 0x24, 0x40));
+            Set("BorderBrush2", Color.FromRgb(0x24, 0x36, 0x5A));
+            Set("TextBrush", Color.FromRgb(0xE8, 0xEF, 0xFC));
+            Set("SubTextBrush", Color.FromRgb(0x8D, 0xA2, 0xC8));
         }
         else
         {
-            // PCL 浅色：灰底 #f5f5f5 + 白卡 + #343d4a 正文
-            Set("BgBrush", Color.FromRgb(0xF5, 0xF5, 0xF5));
+            // 亮色：浅灰蓝底 + 白卡片
+            Set("BgBrush", Color.FromRgb(0xF1, 0xF4, 0xFA));
+            Set("WindowPanelBrush", Color.FromArgb(0xF2, 0xFF, 0xFF, 0xFF));
             Set("PanelBrush", Colors.White);
             Set("CardBrush", Colors.White);
-            Set("CardHoverBrush", Color.FromRgb(0xEA, 0xF2, 0xFE));
-            Set("HoverBrush", Color.FromRgb(0xF0, 0xF0, 0xF0));
-            Set("BorderBrush2", Color.FromRgb(0xEB, 0xEB, 0xEB));
-            Set("TextBrush", Color.FromRgb(0x34, 0x3D, 0x4A));
-            Set("SubTextBrush", Color.FromRgb(0x8C, 0x8C, 0x8C));
+            Set("CardHoverBrush", Color.FromRgb(0xEC, 0xF2, 0xFF));
+            Set("HoverBrush", Color.FromRgb(0xEE, 0xF2, 0xF9));
+            Set("BorderBrush2", Color.FromRgb(0xDF, 0xE6, 0xF1));
+            Set("TextBrush", Color.FromRgb(0x1B, 0x24, 0x37));
+            Set("SubTextBrush", Color.FromRgb(0x6B, 0x7A, 0x93));
         }
     }
 

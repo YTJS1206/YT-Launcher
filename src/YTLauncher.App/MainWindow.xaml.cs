@@ -37,8 +37,8 @@ public partial class MainWindow : Window
     }
 
     // 每次打开都用固定尺寸，不记住上次手动调整的大小
-    private const double DefaultWidth = 1000;
-    private const double DefaultHeight = 640;
+    private const double DefaultWidth = 1140;
+    private const double DefaultHeight = 720;
 
     /// <summary>默认紧凑尺寸，并限制在屏幕可用区域内。</summary>
     private void ApplyWindowSize()
@@ -149,6 +149,27 @@ public partial class MainWindow : Window
     }
 
     // ---------- 窗口操作 ----------
+
+    /// <summary>无边框窗口：侧栏/顶栏拖动窗口，双击最大化。</summary>
+    private void OnWindowDrag(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != System.Windows.Input.MouseButton.Left) return;
+
+        if (e.ClickCount == 2)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            return;
+        }
+
+        try
+        {
+            DragMove();
+        }
+        catch (InvalidOperationException)
+        {
+            // 拖拽期间鼠标状态异常时忽略
+        }
+    }
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 

@@ -3,9 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#2F6BFF" Offset="0" />
-            <GradientStop Color="#5B8CFF" Offset="0.62" />
-            <GradientStop Color="#7CA8FF" Offset="1" />
+            <GradientStop Color="#182649" Offset="0" />
+            <GradientStop Color="#24407F" Offset="0.55" />
+            <GradientStop Color="#3D6AD8" Offset="1" />
         </LinearGradientBrush>
     </UserControl.Resources>
 

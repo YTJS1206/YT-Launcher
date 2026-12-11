@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="YT Launcher"
-        Height="660" Width="1060"
-        MinHeight="560" MinWidth="960"
+        Height="700" Width="1120"
+        MinHeight="600" MinWidth="1000"
         Background="{DynamicResource BgBrush}"
         FontFamily="{StaticResource UiFont}"
         Icon="Assets/app.ico"
@@ -13,44 +13,25 @@
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
-        <!-- 标题栏导航图标（实心，PCL 风格） -->
-        <!-- 线性图标（24×24 视图，描边，替代原来的实心色块） -->
+        <!-- 导航图标 -->
         <Geometry x:Key="IconPlay">M8,5 L19,12 L8,19 Z</Geometry>
-        <Geometry x:Key="IconVersions">M12,3 L21,7.5 L12,12 L3,7.5 Z M3,12 L12,16.5 L21,12 M3,16.5 L12,21 L21,16.5</Geometry>
         <Geometry x:Key="IconDownload">M12,3.5 V15 M7,10.5 L12,15.5 L17,10.5 M4,20 H20</Geometry>
         <Geometry x:Key="IconInstance">M21,8 L12,3 L3,8 V16 L12,21 L21,16 Z M3,8 L12,13 L21,8 M12,13 V21</Geometry>
-        <Geometry x:Key="IconMods">M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z</Geometry>
-        <Geometry x:Key="IconServer">M4,4 H20 V9 H4 Z M4,15 H20 V20 H4 Z M8,6.5 H8.3 M8,17.5 H8.3 M12,6.5 H12.3 M12,17.5 H12.3</Geometry>
         <Geometry x:Key="IconTools">M14.7,6.3 A1,1 0 0 0 14.7,7.7 L16.3,9.3 A1,1 0 0 0 17.7,9.3 L21.5,5.5 A6,6 0 0 1 13.6,13.4 L6.7,20.3 A2.1,2.1 0 0 1 3.7,17.3 L10.6,10.4 A6,6 0 0 1 18.5,2.5 Z</Geometry>
         <Geometry x:Key="IconSettings">M4,7 H20 M4,12 H20 M4,17 H20 M9,4.6 V9.4 M15,9.6 V14.4 M8,14.6 V19.4</Geometry>
         <Geometry x:Key="IconWinMin">M2,7 H14 V9 H2 Z</Geometry>
         <Geometry x:Key="IconWinMax">M2,2 H14 V14 H2 Z</Geometry>
         <Geometry x:Key="IconWinClose">M3,3 L13,13 M13,3 L3,13</Geometry>
 
-        <Style x:Key="TitleAccountButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White" />
+        <Style x:Key="WinButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="28" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="3" Padding="7,4" Background="#1AFFFFFF">
-                            <ContentPresenter VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="WinButton" TargetType="Button" BasedOn="{StaticResource TitleBarButton}">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8">
                             <Path Data="{TemplateBinding Tag}" Width="10" Height="10" Stretch="Uniform"
                                   Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"
@@ -71,7 +52,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8">
                             <Path Data="{TemplateBinding Tag}" Width="10" Height="10" Stretch="Uniform"
                                   Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"
@@ -87,90 +68,190 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- 侧栏底部账号卡片 -->
+        <Style x:Key="AccountCardButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="12" Padding="12,10"
+                                Background="{DynamicResource CardBrush}"
+                                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentLightBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="6"
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
                             GlassFrameThickness="0" CornerRadius="0"
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
     <Grid x:Name="RootGrid" Background="{DynamicResource BgBrush}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="48" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <!-- ================= 标题栏 ================= -->
-        <Grid Grid.Row="0" Background="{DynamicResource PanelBrush}">
-            <Border VerticalAlignment="Bottom" Height="1" Background="{DynamicResource BorderBrush2}" />
-
-            <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-                <Image Source="Assets/logo-ytl-96.png" Width="24" Height="24"
-                       RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock Text="YT Launcher" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold"
-                           VerticalAlignment="Center" Margin="8,0,6,0" />
-                <Border CornerRadius="9" BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1"
-                        Background="{DynamicResource HoverBrush}" Padding="7,1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding AppVersion}" Foreground="{DynamicResource SubTextBrush}" FontSize="10" />
-                </Border>
-            </StackPanel>
-
-            <!-- 中：导航 -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <RadioButton Content="启动" Style="{StaticResource TitleNav}" Tag="{StaticResource IconPlay}"
-                             IsChecked="{Binding IsHomePage, Mode=OneWay}" Click="OnNavHome" />
-
-                <RadioButton Content="下载" Style="{StaticResource TitleNav}" Tag="{StaticResource IconDownload}"
-                             IsChecked="{Binding IsDownloadPage, Mode=OneWay}" Click="OnNavDownload" />
-                <RadioButton Content="实例" Style="{StaticResource TitleNav}" Tag="{StaticResource IconInstance}"
-                             IsChecked="{Binding IsInstancesPage, Mode=OneWay}" Click="OnNavInstances" />
-
-
-                <RadioButton Content="设置" Style="{StaticResource TitleNav}" Tag="{StaticResource IconSettings}"
-                             IsChecked="{Binding IsSettingsPage, Mode=OneWay}" Click="OnNavSettings" />
-                <RadioButton Content="工具" Style="{StaticResource TitleNav}" Tag="{StaticResource IconTools}"
-                             IsChecked="{Binding IsToolsPage, Mode=OneWay}" Click="OnNavTools" />
-            </StackPanel>
-
-            <!-- 右：账号 + 窗口按钮 -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Margin="0,0,10,0"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
-
-                <Button Style="{StaticResource TitleBarButton}" Width="Auto" Height="28" Padding="5,0"
-                        Margin="0,0,8,0" Click="OnTitleAccountClick" ToolTip="账号：点击登录或切换">
-                    <StackPanel Orientation="Horizontal">
-                        <Border Width="24" Height="24" CornerRadius="12"
-                                Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding AccountInitial}" FontSize="11.5" FontWeight="Bold"
-                                       Foreground="{DynamicResource AccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="{Binding AccountName}" FontSize="12" Margin="7,0,3,0"
-                                   VerticalAlignment="Center" MaxWidth="110"
-                                   TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </Button>
-
-                <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMin}"
-                        Click="OnMinimizeClick" ToolTip="最小化" />
-                <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMax}"
-                        Click="OnMaximizeClick" ToolTip="最大化" />
-                <Button Style="{StaticResource WinCloseButton}" Tag="{StaticResource IconWinClose}"
-                        Click="OnCloseClick" ToolTip="关闭" />
-            </StackPanel>
+        <!-- ================= 背景：壁纸 + 渐变遮罩 + 极光光斑 ================= -->
+        <Grid ClipToBounds="True" IsHitTestVisible="False">
+            <Image Source="Assets/bg-1.jpg" Stretch="UniformToFill" Opacity="0.75"
+                   RenderOptions.BitmapScalingMode="HighQuality">
+                <Image.Effect>
+                    <BlurEffect Radius="26" RenderingBias="Performance" />
+                </Image.Effect>
+            </Image>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#B80A1020" Offset="0" />
+                        <GradientStop Color="#D00E1830" Offset="0.55" />
+                        <GradientStop Color="#F20A1020" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Ellipse Width="560" Height="560" HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-200,-260,0,0" Opacity="0.18" Fill="{DynamicResource AccentBrush}">
+                <Ellipse.Effect>
+                    <BlurEffect Radius="140" />
+                </Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="460" Height="460" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,-150,-180" Opacity="0.14" Fill="#8B5CF6">
+                <Ellipse.Effect>
+                    <BlurEffect Radius="140" />
+                </Ellipse.Effect>
+            </Ellipse>
         </Grid>
 
-        <!-- ================= 内容区（页面按需创建，切换不重建） ================= -->
-        <Border Grid.Row="1" Margin="12,10,12,12" Background="{DynamicResource PanelBrush}"
-                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="10">
-            <Border.Effect>
-                <DropShadowEffect Color="#0F172A" Opacity="0.05" BlurRadius="10"
-                                  ShadowDepth="1" Direction="270" />
-            </Border.Effect>
-            <Grid x:Name="PageHost" Margin="22,18,22,16" ClipToBounds="True" />
-        </Border>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="238" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ================= 侧栏（固定深色玻璃，浅色主题下也好看） ================= -->
+            <Border Grid.Column="0" Background="#A60B1222" BorderBrush="#26000000"
+                    BorderThickness="0,0,1,0">
+                <Border.Resources>
+                    <SolidColorBrush x:Key="TextBrush" Color="#E8EFFC" />
+                    <SolidColorBrush x:Key="SubTextBrush" Color="#8DA2C8" />
+                    <SolidColorBrush x:Key="HoverBrush" Color="#1A2846" />
+                    <SolidColorBrush x:Key="CardBrush" Color="#131D33" />
+                    <SolidColorBrush x:Key="CardHoverBrush" Color="#1C2B4C" />
+                    <SolidColorBrush x:Key="BorderBrush2" Color="#24365A" />
+                    <SolidColorBrush x:Key="PanelBrush" Color="#101A2E" />
+                </Border.Resources>
+                <Grid MouseLeftButtonDown="OnWindowDrag">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Logo -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="22,26,16,26" VerticalAlignment="Center">
+                    <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}"
+                            BorderBrush="{DynamicResource AccentLightBrush}" BorderThickness="1">
+                        <Image Source="Assets/logo-ytl-96.png" Width="28" Height="28"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Margin="11,0,0,0">
+                        <TextBlock Text="YT Launcher" FontSize="16" FontWeight="Bold"
+                                   FontFamily="{StaticResource UiFontDisplay}" />
+                        <TextBlock Text="我的世界启动器" FontSize="10.5"
+                                   Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 导航 -->
+                <StackPanel Grid.Row="1" Margin="14,0">
+                    <TextBlock Text="导航" Style="{StaticResource NavGroupLabel}" Margin="14,0,0,8" />
+                    <RadioButton Content="启动" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconPlay}"
+                                 IsChecked="{Binding IsHomePage, Mode=OneWay}" Click="OnNavHome" />
+                    <RadioButton Content="下载" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconDownload}"
+                                 IsChecked="{Binding IsDownloadPage, Mode=OneWay}" Click="OnNavDownload" />
+                    <RadioButton Content="实例" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconInstance}"
+                                 IsChecked="{Binding IsInstancesPage, Mode=OneWay}" Click="OnNavInstances" />
+                    <RadioButton Content="工具" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconTools}"
+                                 IsChecked="{Binding IsToolsPage, Mode=OneWay}" Click="OnNavTools" />
+                    <RadioButton Content="设置" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconSettings}"
+                                 IsChecked="{Binding IsSettingsPage, Mode=OneWay}" Click="OnNavSettings" />
+
+                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="14,16,14,12" Opacity="0.7" />
+                    <TextBlock Text="提示" Style="{StaticResource NavGroupLabel}" Margin="14,0,0,4" />
+                    <TextBlock Text="把整合包/压缩包拖进窗口即可导入"
+                               Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextWrapping="Wrap"
+                               Margin="14,0,14,0" />
+                </StackPanel>
+
+                <!-- 底部账号 -->
+                <StackPanel Grid.Row="2" Margin="14,10,14,18">
+                    <Button Style="{StaticResource AccountCardButton}" Click="OnTitleAccountClick"
+                            ToolTip="账号：点击登录或切换">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="17"
+                                    Background="{DynamicResource AccentSoftBrush}">
+                                <TextBlock Text="{Binding AccountInitial}" FontSize="13" FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding AccountName}" FontSize="12.5" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="120" />
+                                <TextBlock Text="点击登录 / 切换账号" FontSize="10"
+                                           Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Path Grid.Column="2" Data="M 0 0 L 4 4.5 L 8 0"
+                                  Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.4"
+                                  VerticalAlignment="Center" Margin="4,0,2,0" />
+                        </Grid>
+                    </Button>
+                    <TextBlock Text="{Binding AppVersion}" FontSize="10.5"
+                               Foreground="{DynamicResource SubTextBrush}" Margin="6,8,0,0" />
+                </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ================= 内容区 ================= -->
+            <Grid Grid.Column="1">
+                <!-- 无边框窗口拖动条（浮在卡片上方，窗口按钮层级更高） -->
+                <Border Height="40" VerticalAlignment="Top" Background="Transparent"
+                        Panel.ZIndex="5" MouseLeftButtonDown="OnWindowDrag" />
+
+                <!-- 页面卡片 -->
+                <Border Margin="12,12,16,16" Background="{DynamicResource WindowPanelBrush}"
+                        BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="16">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#05070E" Opacity="0.35" BlurRadius="24"
+                                          ShadowDepth="6" Direction="270" />
+                    </Border.Effect>
+                    <Grid x:Name="PageHost" Margin="26,22,26,20" ClipToBounds="True" />
+                </Border>
+
+                <!-- 窗口按钮 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Top" Margin="0,18,26,0" Panel.ZIndex="10">
+                    <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMin}"
+                            Click="OnMinimizeClick" ToolTip="最小化" />
+                    <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMax}"
+                            Click="OnMaximizeClick" ToolTip="最大化" />
+                    <Button Style="{StaticResource WinCloseButton}" Tag="{StaticResource IconWinClose}"
+                            Click="OnCloseClick" ToolTip="关闭" />
+                </StackPanel>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>
