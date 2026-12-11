@@ -128,10 +128,6 @@
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="Scale" />
                         </Border.RenderTransform>
-                        <Border.Effect>
-                            <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.18"
-                                              BlurRadius="14" ShadowDepth="2" Direction="270" />
-                        </Border.Effect>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -186,10 +182,6 @@
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="Scale" />
                         </Border.RenderTransform>
-                        <Border.Effect>
-                            <DropShadowEffect Color="{DynamicResource AccentColor}" Opacity="0.45" BlurRadius="20"
-                                              ShadowDepth="3" Direction="270" />
-                        </Border.Effect>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -208,7 +200,7 @@
     <!-- 主视觉横幅上的按钮 -->
     <Style x:Key="HeroButton" TargetType="Button">
         <Setter Property="Foreground" Value="#0A1020" />
-        <Setter Property="Background" Value="White" />
+        <Setter Property="Background" Value="{DynamicResource GlassPanelBrush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="26,11" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
@@ -220,10 +212,6 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" CornerRadius="12" Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#000000" Opacity="0.25" BlurRadius="18"
-                                              ShadowDepth="4" Direction="270" />
-                        </Border.Effect>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -412,12 +400,6 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="18" />
         <Setter Property="Padding" Value="18" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.22" BlurRadius="22"
-                                  ShadowDepth="5" Direction="270" />
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <Style x:Key="ActionCard" TargetType="Button">
