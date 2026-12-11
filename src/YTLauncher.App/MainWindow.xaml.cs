@@ -30,6 +30,7 @@ public partial class MainWindow : Window
         {
             Animations.FadeSlideIn(RootGrid, 6, 200);
             ShowPage(0, animate: false);
+
             await _vm.InitializeAsync();
         };
 
