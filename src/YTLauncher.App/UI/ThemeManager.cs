@@ -46,27 +46,52 @@ public static class ThemeManager
             Set("CardHoverBrush", Color.FromRgb(0x1A, 0x28, 0x46));
             Set("HoverBrush", Color.FromArgb(0x5A, 0xFF, 0xFF, 0xFF));
             Set("BorderBrush2", Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
-            Set("TextBrush", Color.FromRgb(0xE8, 0xEF, 0xFC));
-            Set("SubTextBrush", Color.FromRgb(0x9A, 0xAE, 0xD2));
+            Set("TextBrush", Color.FromRgb(0xF5, 0xF8, 0xFF));
+            Set("SubTextBrush", Color.FromRgb(0xB6, 0xC6, 0xE4));
             SetColor("ShadowColor", Color.FromRgb(0x02, 0x05, 0x0C));
 
-            SetBrush("GlassBrush", Gradient(
-                Color.FromArgb(0xCC, 0x1A, 0x27, 0x40),
-                Color.FromArgb(0xB3, 0x14, 0x1F, 0x36),
-                Color.FromArgb(0x99, 0x10, 0x1A, 0x2E)));
-            SetBrush("SidebarGlassBrush", Gradient(
-                Color.FromArgb(0xBC, 0x0B, 0x12, 0x22),
-                Color.FromArgb(0x9C, 0x0B, 0x12, 0x22),
-                Color.FromArgb(0x8A, 0x0B, 0x12, 0x22)));
-            SetBrush("GlassBorderBrush", Solid(Color.FromArgb(0x45, 0xFF, 0xFF, 0xFF)));
-            SetBrush("InputGlassBrush", Solid(Color.FromArgb(0x66, 0x1C, 0x2A, 0x44)));
+            SetBrush("GlassBrush", Glass(
+                Color.FromArgb(0xC4, 0x1A, 0x27, 0x40),
+                Color.FromArgb(0x40, 0x14, 0x1F, 0x36),
+                Color.FromArgb(0x80, 0x14, 0x1F, 0x36),
+                Color.FromArgb(0x33, 0x10, 0x1A, 0x2E)));
+            SetBrush("SidebarGlassBrush", Glass(
+                Color.FromArgb(0xF2, 0x07, 0x0C, 0x18),
+                Color.FromArgb(0xB3, 0x08, 0x0D, 0x19),
+                Color.FromArgb(0xD9, 0x08, 0x0D, 0x19),
+                Color.FromArgb(0x8C, 0x08, 0x0D, 0x19)));
+            SetBrush("GlassBorderBrush", Gradient(
+                Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x3D, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x66, 0x00, 0x00, 0x00)));
+            SetBrush("GlassRimBrush", Gradient(
+                Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF)));
+            SetBrush("GlassSurfaceBrush", GlossySurface(
+                Color.FromArgb(0xD9, 0x20, 0x2E, 0x4C),
+                Color.FromArgb(0x66, 0x12, 0x1C, 0x31),
+                Color.FromArgb(0x4D, 0xE0, 0xEA, 0xFF),
+                Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)));
+            SetBrush("GlassPanelBrush", GlossySurface(
+                Color.FromArgb(0xE0, 0x16, 0x21, 0x37),
+                Color.FromArgb(0x80, 0x0E, 0x17, 0x29),
+                Color.FromArgb(0x33, 0xC7, 0xD7, 0xF5),
+                Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF)));
+            SetBrush("InputGlassBrush", Solid(Color.FromArgb(0x80, 0x1C, 0x2A, 0x44)));
 
-            Set("WindowPanelBrush", Color.FromArgb(0xC4, 0x10, 0x1A, 0x2E));
-            Set("SidebarBrush", Color.FromArgb(0xA6, 0x0B, 0x12, 0x22));
+            SetBrush("BackdropBrush", Gradient5(
+                Color.FromRgb(0x6D, 0x28, 0xD9),
+                Color.FromRgb(0x4F, 0x46, 0xE5),
+                Color.FromRgb(0x25, 0x63, 0xEB),
+                Color.FromRgb(0x08, 0x91, 0xB2),
+                Color.FromRgb(0x06, 0xB6, 0xD4)));
+            Set("WindowPanelBrush", Color.FromArgb(0x8C, 0x10, 0x1A, 0x2E));
+            Set("SidebarBrush", Color.FromArgb(0x74, 0x0B, 0x12, 0x22));
             SetBrush("WindowOverlayBrush", Gradient(
-                Color.FromArgb(0xB8, 0x0A, 0x10, 0x20),
-                Color.FromArgb(0xD0, 0x0E, 0x18, 0x30),
-                Color.FromArgb(0xF2, 0x0A, 0x10, 0x20)));
+                Color.FromArgb(0x80, 0x0A, 0x10, 0x20),
+                Color.FromArgb(0xA6, 0x0E, 0x18, 0x30),
+                Color.FromArgb(0xCC, 0x0A, 0x10, 0x20)));
         }
         else
         {
@@ -76,27 +101,52 @@ public static class ThemeManager
             Set("CardHoverBrush", Color.FromRgb(0xF0, 0xF4, 0xFF));
             Set("HoverBrush", Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF));
             Set("BorderBrush2", Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF));
-            Set("TextBrush", Color.FromRgb(0x1B, 0x24, 0x37));
-            Set("SubTextBrush", Color.FromRgb(0x5F, 0x6F, 0x88));
-            SetColor("ShadowColor", Color.FromRgb(0x1B, 0x2A, 0x46));
+            Set("TextBrush", Color.FromRgb(0x10, 0x1A, 0x33));
+            Set("SubTextBrush", Color.FromRgb(0x49, 0x58, 0x74));
+            SetColor("ShadowColor", Color.FromRgb(0xFF, 0xFF, 0xFF));
 
-            SetBrush("GlassBrush", Gradient(
-                Color.FromArgb(0xE6, 0xFF, 0xFF, 0xFF),
-                Color.FromArgb(0xD2, 0xFF, 0xFF, 0xFF),
-                Color.FromArgb(0xB8, 0xFF, 0xFF, 0xFF)));
-            SetBrush("SidebarGlassBrush", Gradient(
-                Color.FromArgb(0xD9, 0xFD, 0xFE, 0xFF),
-                Color.FromArgb(0xB8, 0xF1, 0xF6, 0xFF),
-                Color.FromArgb(0xA6, 0xEE, 0xF3, 0xFF)));
-            SetBrush("GlassBorderBrush", Solid(Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF)));
-            SetBrush("InputGlassBrush", Solid(Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF)));
+            SetBrush("GlassBrush", Glass(
+                Color.FromArgb(0xC4, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x4D, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)));
+            SetBrush("SidebarGlassBrush", Glass(
+                Color.FromArgb(0xA6, 0xFD, 0xFE, 0xFF),
+                Color.FromArgb(0x2E, 0xF1, 0xF6, 0xFF),
+                Color.FromArgb(0x5E, 0xEE, 0xF3, 0xFF),
+                Color.FromArgb(0x1F, 0xEA, 0xF0, 0xFF)));
+            SetBrush("GlassBorderBrush", Gradient(
+                Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x4D, 0x0A, 0x12, 0x22)));
+            SetBrush("GlassRimBrush", Gradient(
+                Color.FromArgb(0xF2, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF)));
+            SetBrush("GlassSurfaceBrush", GlossySurface(
+                Color.FromArgb(0xC4, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0xF2, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF)));
+            SetBrush("GlassPanelBrush", GlossySurface(
+                Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF),
+                Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)));
+            SetBrush("InputGlassBrush", Solid(Color.FromArgb(0xA6, 0xFF, 0xFF, 0xFF)));
 
-            Set("WindowPanelBrush", Color.FromArgb(0xD8, 0xFF, 0xFF, 0xFF));
-            Set("SidebarBrush", Color.FromArgb(0xA8, 0xF5, 0xF8, 0xFD));
+            SetBrush("BackdropBrush", Gradient5(
+                Color.FromRgb(0xC4, 0xB5, 0xFD),
+                Color.FromRgb(0xA5, 0xB4, 0xFC),
+                Color.FromRgb(0x93, 0xC5, 0xFD),
+                Color.FromRgb(0x7D, 0xD3, 0xFC),
+                Color.FromRgb(0x67, 0xE8, 0xF9)));
+            Set("WindowPanelBrush", Color.FromArgb(0x73, 0xFF, 0xFF, 0xFF));
+            Set("SidebarBrush", Color.FromArgb(0x5E, 0xF5, 0xF8, 0xFD));
             SetBrush("WindowOverlayBrush", Gradient(
-                Color.FromArgb(0x80, 0xF4, 0xF7, 0xFC),
-                Color.FromArgb(0x90, 0xED, 0xF2, 0xFA),
-                Color.FromArgb(0xA0, 0xF3, 0xF6, 0xFB)));
+                Color.FromArgb(0x14, 0xF4, 0xF7, 0xFC),
+                Color.FromArgb(0x24, 0xED, 0xF2, 0xFA),
+                Color.FromArgb(0x3A, 0xF3, 0xF6, 0xFB)));
         }
     }
 
@@ -142,6 +192,81 @@ public static class ThemeManager
     private static SolidColorBrush Solid(Color color)
     {
         var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static LinearGradientBrush Gradient5(Color c1, Color c2, Color c3, Color c4, Color c5)
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        brush.GradientStops.Add(new GradientStop(c1, 0));
+        brush.GradientStops.Add(new GradientStop(c2, 0.25));
+        brush.GradientStops.Add(new GradientStop(c3, 0.55));
+        brush.GradientStops.Add(new GradientStop(c4, 0.8));
+        brush.GradientStops.Add(new GradientStop(c5, 1));
+        return brush;
+    }
+
+    /// <summary>玻璃反射渐变：左上亮、中段暗、再亮一点、右下暗，模拟液体玻璃的受光。</summary>
+    private static LinearGradientBrush Glass(Color a, Color b, Color c, Color d)
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        brush.GradientStops.Add(new GradientStop(a, 0));
+        brush.GradientStops.Add(new GradientStop(b, 0.32));
+        brush.GradientStops.Add(new GradientStop(c, 0.62));
+        brush.GradientStops.Add(new GradientStop(d, 1));
+        return brush;
+    }
+
+    /// <summary>
+    /// 液态玻璃表面：半透明底色 + 左上角镜面高光 + 底部反光。
+    /// 用 DrawingBrush 归一化坐标，能随按钮/胶囊尺寸自动拉伸。
+    /// </summary>
+    private static DrawingBrush GlossySurface(Color top, Color bottom, Color specular, Color sheen)
+    {
+        var fill = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        fill.GradientStops.Add(new GradientStop(top, 0));
+        fill.GradientStops.Add(new GradientStop(bottom, 0.55));
+        fill.GradientStops.Add(new GradientStop(Color.FromArgb(
+            (byte)Math.Min(255, top.A + 20), top.R, top.G, top.B), 1));
+
+        var group = new DrawingGroup();
+
+        var baseRect = new GeometryDrawing(fill, null, new RectangleGeometry(new Rect(0, 0, 1, 1)));
+        group.Children.Add(baseRect);
+
+        var spec = new GeometryDrawing
+        {
+            Brush = new RadialGradientBrush(specular, Color.FromArgb(0, specular.R, specular.G, specular.B)),
+            Geometry = new EllipseGeometry(new Point(0.22, 0.16), 0.42, 0.3)
+        };
+        group.Children.Add(spec);
+
+        var bottomSheen = new GeometryDrawing
+        {
+            Brush = new RadialGradientBrush(Color.FromArgb(0, sheen.R, sheen.G, sheen.B), sheen),
+            Geometry = new EllipseGeometry(new Point(0.62, 1.05), 0.55, 0.22)
+        };
+        group.Children.Add(bottomSheen);
+
+        var brush = new DrawingBrush(group)
+        {
+            Viewbox = new Rect(0, 0, 1, 1),
+            ViewboxUnits = BrushMappingMode.Absolute,
+            Stretch = Stretch.Fill
+        };
         brush.Freeze();
         return brush;
     }

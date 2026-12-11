@@ -33,6 +33,15 @@
         <GradientStop Color="#A6EEF3FF" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="GlassBorderBrush" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="GlassRimBrush" Color="#E6FFFFFF" />
+    <LinearGradientBrush x:Key="GlassSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#B3FFFFFF" Offset="0" />
+        <GradientStop Color="#40FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlassPanelBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#B3FFFFFF" Offset="0" />
+        <GradientStop Color="#4DFFFFFF" Offset="1" />
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#5D9BFF" Offset="0" />
         <GradientStop Color="#2F6BFF" Offset="0.55" />
@@ -46,6 +55,14 @@
         <GradientStop Color="#80F6F8FD" Offset="0" />
         <GradientStop Color="#90EEF3FB" Offset="0.55" />
         <GradientStop Color="#A8F4F7FC" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="BackdropBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#C4B5FD" Offset="0" />
+        <GradientStop Color="#A5B4FC" Offset="0.25" />
+        <GradientStop Color="#93C5FD" Offset="0.55" />
+        <GradientStop Color="#7DD3FC" Offset="0.8" />
+        <GradientStop Color="#67E8F9" Offset="1" />
     </LinearGradientBrush>
 
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI, sans-serif</FontFamily>
@@ -92,8 +109,8 @@
     <!-- ================= 按钮 ================= -->
     <Style x:Key="GhostButton" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-        <Setter Property="Background" Value="{DynamicResource GlassBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource GlassSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="15,7" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
@@ -302,8 +319,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" CornerRadius="12" Padding="12,10" Background="Transparent"
-                            BorderBrush="Transparent" BorderThickness="1">
+                    <Border x:Name="Bd" CornerRadius="14" Padding="12,10" Background="Transparent"
+                            BorderBrush="Transparent" BorderThickness="1.2">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="26" />
@@ -332,13 +349,13 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassSurfaceBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentLightBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassSurfaceBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
                             <Setter TargetName="Marker" Property="Visibility" Value="Visible" />
                             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
@@ -361,7 +378,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" CornerRadius="10" Padding="12,9" Background="Transparent">
+                    <Border x:Name="Bd" CornerRadius="12" Padding="12,9" Background="Transparent"
+                            BorderBrush="Transparent" BorderThickness="1.2">
                         <TextBlock Text="{TemplateBinding Content}"
                                    Foreground="{TemplateBinding Foreground}"
                                    FontSize="{TemplateBinding FontSize}"
@@ -371,12 +389,13 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassSurfaceBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentLightBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassSurfaceBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
@@ -388,8 +407,8 @@
 
     <!-- ================= 卡片：液态玻璃 ================= -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource GlassBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource GlassPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="18" />
         <Setter Property="Padding" Value="18" />
@@ -408,8 +427,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" CornerRadius="18" Padding="16,14"
-                            Background="{DynamicResource GlassBrush}"
-                            BorderBrush="{DynamicResource GlassBorderBrush}" BorderThickness="1">
+                            Background="{DynamicResource GlassPanelBrush}"
+                            BorderBrush="{DynamicResource GlassRimBrush}" BorderThickness="1">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -764,9 +783,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" CornerRadius="14" Padding="12,5"
-                            Background="{DynamicResource GlassBrush}"
-                            BorderBrush="{DynamicResource GlassBorderBrush}" BorderThickness="1">
+                    <Border x:Name="Bd" CornerRadius="16" Padding="12,5"
+                            Background="{DynamicResource GlassSurfaceBrush}"
+                            BorderBrush="{DynamicResource GlassRimBrush}" BorderThickness="1">
                         <TextBlock Text="{TemplateBinding Content}"
                                    Foreground="{TemplateBinding Foreground}"
                                    FontSize="{TemplateBinding FontSize}"
@@ -813,19 +832,22 @@
         <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Width" Value="32" />
-        <Setter Property="Height" Value="28" />
+        <Setter Property="Height" Value="32" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="Transparent" CornerRadius="9"
-                            BorderBrush="Transparent" BorderThickness="1">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Halo" CornerRadius="16" Background="Transparent" />
+                        <Border x:Name="Bd" CornerRadius="16" Background="Transparent"
+                                BorderBrush="Transparent" BorderThickness="1.2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassSurfaceBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource GlassRimBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
