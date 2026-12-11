@@ -3,9 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#182649" Offset="0" />
-            <GradientStop Color="#24407F" Offset="0.55" />
-            <GradientStop Color="#3D6AD8" Offset="1" />
+            <GradientStop Color="#D91A2B52" Offset="0" />
+            <GradientStop Color="#D9325AA8" Offset="0.55" />
+            <GradientStop Color="#CC4E7EE8" Offset="1" />
         </LinearGradientBrush>
     </UserControl.Resources>
 
@@ -84,17 +84,28 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" CornerRadius="12" Padding="24,20" Margin="0,0,0,12"
-                        Background="{StaticResource HeroBrush}">
+                <Border Grid.Row="0" CornerRadius="16" Padding="24,20" Margin="0,0,0,12"
+                        Background="{StaticResource HeroBrush}"
+                        BorderBrush="#59FFFFFF" BorderThickness="1">
                     <Border.Effect>
-                        <DropShadowEffect Color="#2F6BFF" Opacity="0.22" BlurRadius="18"
-                                          ShadowDepth="5" Direction="270" />
+                        <DropShadowEffect Color="#2F6BFF" Opacity="0.3" BlurRadius="24"
+                                          ShadowDepth="6" Direction="270" />
                     </Border.Effect>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Border Height="1.5" VerticalAlignment="Top" Margin="16,0" CornerRadius="1"
+                                IsHitTestVisible="False" Panel.ZIndex="5" Grid.ColumnSpan="2">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#00FFFFFF" Offset="0" />
+                                    <GradientStop Color="#B3FFFFFF" Offset="0.5" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Width="62" Height="62" CornerRadius="16" Background="#26FFFFFF" Margin="0,0,16,0">

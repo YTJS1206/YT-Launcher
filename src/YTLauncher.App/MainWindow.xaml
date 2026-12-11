@@ -140,7 +140,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- ================= 侧栏（固定深色玻璃，浅色主题下也好看） ================= -->
-            <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush2}"
+            <Border Grid.Column="0" Background="{DynamicResource SidebarGlassBrush}" BorderBrush="{DynamicResource GlassBorderBrush}"
                     BorderThickness="0,0,1,0">
                 <Grid MouseLeftButtonDown="OnWindowDrag">
                 <Grid.RowDefinitions>
@@ -148,6 +148,17 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
+
+                <!-- 液态玻璃高光：左上亮、右下淡 -->
+                <Border Grid.RowSpan="3" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#3DFFFFFF" Offset="0" />
+                            <GradientStop Color="#0FFFFFFF" Offset="0.35" />
+                            <GradientStop Color="#00FFFFFF" Offset="0.75" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
 
                 <!-- Logo -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="22,26,16,26" VerticalAlignment="Center">
@@ -225,13 +236,36 @@
                         Panel.ZIndex="5" MouseLeftButtonDown="OnWindowDrag" />
 
                 <!-- 页面卡片 -->
-                <Border Margin="12,12,16,16" Background="{DynamicResource WindowPanelBrush}"
-                        BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="16">
+                <Border Margin="12,12,16,16" Background="{DynamicResource GlassBrush}"
+                        BorderBrush="{DynamicResource GlassBorderBrush}" BorderThickness="1" CornerRadius="18">
                     <Border.Effect>
                         <DropShadowEffect Color="#05070E" Opacity="0.35" BlurRadius="24"
                                           ShadowDepth="6" Direction="270" />
                     </Border.Effect>
-                    <Grid x:Name="PageHost" Margin="26,22,26,20" ClipToBounds="True" />
+                    <Grid>
+                        <!-- 液态玻璃高光 -->
+                        <Border IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#40FFFFFF" Offset="0" />
+                                    <GradientStop Color="#12FFFFFF" Offset="0.4" />
+                                    <GradientStop Color="#00FFFFFF" Offset="0.8" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <!-- 顶部反光线 -->
+                        <Border Height="1.5" VerticalAlignment="Top" Margin="18,0" CornerRadius="1"
+                                IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#00FFFFFF" Offset="0" />
+                                    <GradientStop Color="#99FFFFFF" Offset="0.5" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Grid x:Name="PageHost" Margin="26,22,26,20" ClipToBounds="True" />
+                    </Grid>
                 </Border>
 
                 <!-- 窗口按钮 -->
