@@ -1,0 +1,71 @@
+<Window x:Class="YTLauncher.App.UI.LicenseDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="许可与版权声明"
+        Width="560" Height="600"
+        MinWidth="480" MinHeight="420"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BgBrush}"
+        FontFamily="{StaticResource UiFont}">
+
+    <Grid Margin="22,18,22,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="许可与版权声明" FontSize="20" FontWeight="Bold" />
+            <TextBlock Text="YT Launcher 的版权、开源许可、AI 生成说明与第三方声明" FontSize="12"
+                       Foreground="{DynamicResource SubTextBrush}" Margin="0,5,0,0" />
+        </StackPanel>
+
+        <Border Grid.Row="1" CornerRadius="12" Padding="16,12"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="版权" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="19"
+                               Text="Copyright © 2026 YTSJ1206 (https://github.com/YTJS1206)" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="19"
+                               Text="YT Launcher 我的世界启动器，作者 YTSJ1206。" />
+
+                    <TextBlock Text="开源许可" FontSize="13.5" FontWeight="SemiBold" Margin="0,14,0,4" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="19"
+                               Text="本项目以 MIT 许可证发布，完整文本见仓库根目录的 LICENSE 文件。" />
+                    <Border CornerRadius="8" Padding="10,8" Margin="0,6,0,0"
+                            Background="{DynamicResource GlassSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1">
+                        <TextBlock x:Name="TxtMit" FontFamily="Consolas, Courier New" FontSize="10.5"
+                                   Foreground="{DynamicResource SubTextBrush}"
+                                   TextWrapping="Wrap" LineHeight="16" />
+                    </Border>
+
+                    <TextBlock Text="AI 生成说明" FontSize="13.5" FontWeight="SemiBold" Margin="0,14,0,4" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="19"
+                               Text="本项目的代码和界面主要由 AI 编程助手生成（DeepSeek Harness，使用 DeepSeek 模型），由维护者提出需求、审核修改、编译并在真机上测试验证。AI 生成的代码可能存在缺陷，请自行评估后再用于其他项目。" />
+
+                    <TextBlock Text="第三方与素材声明" FontSize="13.5" FontWeight="SemiBold" Margin="0,14,0,4" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="19"
+                               Text="· .NET 与 WPF 归 Microsoft 所有，以 MIT 许可证发布。&#10;· Minecraft 名称、游戏资源与商标归 Mojang Studios / Microsoft 所有；本启动器为非官方工具，不包含游戏本体文件，所有游戏文件均由用户在本地从官方或镜像源下载。&#10;· 版本清单、资源下载等接口来自 Mojang API、BMCLAPI、Modrinth、CurseForge、Adoptium、LittleSkin 等第三方服务，分别适用其各自的服务条款。&#10;· 界面图标、背景图等素材为本项目自制或由 AI 生成。&#10;· 本项目未使用 PCL / PCL-CE 的代码或美术素材。" />
+
+                    <TextBlock Text="免责声明" FontSize="13.5" FontWeight="SemiBold" Margin="0,14,0,4" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="19"
+                               Text="本软件按「现状」提供，不附带任何明示或暗示的担保。使用本软件下载、安装或启动游戏所产生的账号、存档、数据与设备风险由使用者自行承担。" />
+
+                    <TextBlock Text="项目主页" FontSize="13.5" FontWeight="SemiBold" Margin="0,14,0,4" />
+                    <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="19"
+                               Text="https://github.com/YTJS1206/YT-Launcher" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button x:Name="BtnClose" Content="关闭" Style="{StaticResource PrimaryButton}"
+                    Padding="24,8" IsDefault="True" IsCancel="True" Click="OnClose" />
+        </StackPanel>
+    </Grid>
+</Window>

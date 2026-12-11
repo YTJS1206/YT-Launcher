@@ -24,7 +24,7 @@
 
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <Border DockPanel.Dock="Right" CornerRadius="10" Background="{DynamicResource HoverBrush}"
-                    Padding="10,4" VerticalAlignment="Center">
+                    Padding="10,4" VerticalAlignment="Center" Margin="0,0,96,0">
                 <TextBlock Text="改动会自动保存" FontSize="11"
                            Foreground="{DynamicResource SubTextBrush}" />
             </Border>
@@ -46,6 +46,7 @@
                     <RadioButton Content="外观与皮肤" Style="{StaticResource NavButton}" Click="OnNavSectionUi" />
                     <RadioButton Content="下载与账号" Style="{StaticResource NavButton}" Click="OnNavSectionDownload" />
                     <RadioButton Content="启动参数" Style="{StaticResource NavButton}" Click="OnNavSectionAdvanced" />
+                    <RadioButton Content="关于" Style="{StaticResource NavButton}" Click="OnNavSectionAbout" />
                 </StackPanel>
             </Border>
 
@@ -296,6 +297,39 @@
                             <TextBlock Text="游戏参数" Style="{StaticResource FormLabel}" />
                             <TextBox Text="{Binding GameArgs}" VerticalAlignment="Center" />
                         </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 关于 -->
+                <Border x:Name="SecAbout" Style="{StaticResource Card}" Padding="18,12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="关于" Style="{StaticResource SectionTitle}" />
+
+                        <DockPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="版本" Style="{StaticResource FormLabel}" />
+                            <TextBlock Text="{Binding AppVersion}" FontSize="12.5" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,4" />
+
+                        <DockPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="开源许可" Style="{StaticResource FormLabel}" />
+                            <TextBlock Text="MIT License" FontSize="12.5" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,4" />
+
+                        <DockPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="版权" Style="{StaticResource FormLabel}" />
+                            <TextBlock Text="Copyright © 2026 YTSJ1206" FontSize="12.5" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="许可与版权声明" Style="{StaticResource GhostButton}"
+                                    Padding="14,6" FontSize="12" Margin="0,0,8,0" Click="OnLicense" />
+                            <Button Content="项目主页" Style="{StaticResource GhostButton}"
+                                    Padding="14,6" FontSize="12" Click="OnOpenHomepage" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>

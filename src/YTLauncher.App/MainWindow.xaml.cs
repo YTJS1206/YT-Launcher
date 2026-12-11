@@ -30,7 +30,6 @@ public partial class MainWindow : Window
         {
             Animations.FadeSlideIn(RootGrid, 6, 200);
             ShowPage(0, animate: false);
-
             await _vm.InitializeAsync();
         };
 
@@ -102,6 +101,29 @@ public partial class MainWindow : Window
 
     private void OnNavTools(object sender, RoutedEventArgs e) => _vm.ShowToolsPage();
 
+    /// <summary>侧栏/菜单里的「许可与版权声明」。</summary>
+    private void OnLicenseClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new LicenseDialog { Owner = this };
+        dialog.ShowDialog();
+    }
+
+    private void OnOpenHomepageClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "https://github.com/YTJS1206/YT-Launcher",
+                UseShellExecute = true
+            });
+        }
+        catch (Exception)
+        {
+            // 打不开浏览器时忽略
+        }
+    }
+
     /// <summary>标题栏账号头像：点一下弹登录/切换菜单。</summary>
     private void OnTitleAccountClick(object sender, RoutedEventArgs e)
     {
@@ -133,6 +155,14 @@ public partial class MainWindow : Window
             login.Click += (_, _) => _vm.LoginCommand.Execute(null);
             menu.Items.Add(new Separator());
             menu.Items.Add(login);
+        }
+
+        menu.Items.Add(new Separator());
+        var license = new MenuItem { Header = "许可与版权声明…" };
+        license.Click += (_, _) => OnLicenseClick(this, new RoutedEventArgs());
+        menu.Items.Add(license);
+
+        if (false) {
         }
 
         menu.PlacementTarget = element;

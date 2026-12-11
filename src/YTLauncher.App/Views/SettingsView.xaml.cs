@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using YTLauncher.App.UI;
 using YTLauncher.App.ViewModels;
 
 namespace YTLauncher.App.Views;
@@ -62,6 +63,29 @@ public partial class SettingsView : UserControl
     private void OnNavSectionUi(object sender, RoutedEventArgs e) => ScrollTo(SecUi);
     private void OnNavSectionDownload(object sender, RoutedEventArgs e) => ScrollTo(SecDownload);
     private void OnNavSectionAdvanced(object sender, RoutedEventArgs e) => ScrollTo(SecAdvanced);
+    private void OnNavSectionAbout(object sender, RoutedEventArgs e) => ScrollTo(SecAbout);
+
+    private void OnLicense(object sender, RoutedEventArgs e)
+    {
+        var dialog = new LicenseDialog { Owner = Window.GetWindow(this) };
+        dialog.ShowDialog();
+    }
+
+    private void OnOpenHomepage(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "https://github.com/YTJS1206/YT-Launcher",
+                UseShellExecute = true
+            });
+        }
+        catch (Exception)
+        {
+            // 打不开浏览器时忽略
+        }
+    }
 
     private void OnBrowseJava(object sender, RoutedEventArgs e)
     {
