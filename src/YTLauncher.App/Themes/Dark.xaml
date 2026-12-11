@@ -9,6 +9,12 @@
     <SolidColorBrush x:Key="BgBrush" Color="#0A1020" />
     <SolidColorBrush x:Key="PanelBrush" Color="#101A2E" />
     <SolidColorBrush x:Key="WindowPanelBrush" Color="#D9101A2E" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#A60B1222" />
+    <LinearGradientBrush x:Key="WindowOverlayBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#B80A1020" Offset="0" />
+        <GradientStop Color="#D00E1830" Offset="0.55" />
+        <GradientStop Color="#F20A1020" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="CardBrush" Color="#131D33" />
     <SolidColorBrush x:Key="CardHoverBrush" Color="#1A2846" />
     <SolidColorBrush x:Key="HoverBrush" Color="#182440" />

@@ -31,6 +31,11 @@ public static class ThemeManager
             // 暗色 · 极光玻璃：深海军蓝底 + 略亮卡片 + 冷色描边
             Set("BgBrush", Color.FromRgb(0x0A, 0x10, 0x20));
             Set("WindowPanelBrush", Color.FromArgb(0xC4, 0x10, 0x1A, 0x2E));
+            Set("SidebarBrush", Color.FromArgb(0xA6, 0x0B, 0x12, 0x22));
+            SetBrush("WindowOverlayBrush", Gradient(
+                Color.FromArgb(0xB8, 0x0A, 0x10, 0x20),
+                Color.FromArgb(0xD0, 0x0E, 0x18, 0x30),
+                Color.FromArgb(0xF2, 0x0A, 0x10, 0x20)));
             Set("PanelBrush", Color.FromRgb(0x10, 0x1A, 0x2E));
             Set("CardBrush", Color.FromRgb(0x13, 0x1D, 0x33));
             Set("CardHoverBrush", Color.FromRgb(0x1A, 0x28, 0x46));
@@ -44,6 +49,11 @@ public static class ThemeManager
             // 亮色：浅灰蓝底 + 白卡片
             Set("BgBrush", Color.FromRgb(0xF1, 0xF4, 0xFA));
             Set("WindowPanelBrush", Color.FromArgb(0xF2, 0xFF, 0xFF, 0xFF));
+            Set("SidebarBrush", Color.FromArgb(0xE6, 0xF7, 0xF9, 0xFE));
+            SetBrush("WindowOverlayBrush", Gradient(
+                Color.FromArgb(0xE8, 0xF4, 0xF7, 0xFC),
+                Color.FromArgb(0xF2, 0xED, 0xF2, 0xFA),
+                Color.FromArgb(0xFA, 0xF3, 0xF6, 0xFB)));
             Set("PanelBrush", Colors.White);
             Set("CardBrush", Colors.White);
             Set("CardHoverBrush", Color.FromRgb(0xEC, 0xF2, 0xFF));
@@ -59,6 +69,25 @@ public static class ThemeManager
         var brush = new SolidColorBrush(color);
         brush.Freeze();
         Application.Current.Resources[key] = brush;
+    }
+
+    private static void SetBrush(string key, Brush brush)
+    {
+        brush.Freeze();
+        Application.Current.Resources[key] = brush;
+    }
+
+    private static LinearGradientBrush Gradient(Color start, Color middle, Color end)
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        brush.GradientStops.Add(new GradientStop(start, 0));
+        brush.GradientStops.Add(new GradientStop(middle, 0.55));
+        brush.GradientStops.Add(new GradientStop(end, 1));
+        return brush;
     }
 
     private static Color Parse(string hex, Color fallback)

@@ -108,15 +108,7 @@
                     <BlurEffect Radius="26" RenderingBias="Performance" />
                 </Image.Effect>
             </Image>
-            <Rectangle>
-                <Rectangle.Fill>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#B80A1020" Offset="0" />
-                        <GradientStop Color="#D00E1830" Offset="0.55" />
-                        <GradientStop Color="#F20A1020" Offset="1" />
-                    </LinearGradientBrush>
-                </Rectangle.Fill>
-            </Rectangle>
+            <Rectangle Fill="{DynamicResource WindowOverlayBrush}" />
             <Ellipse Width="560" Height="560" HorizontalAlignment="Left" VerticalAlignment="Top"
                      Margin="-200,-260,0,0" Opacity="0.18" Fill="{DynamicResource AccentBrush}">
                 <Ellipse.Effect>
@@ -138,17 +130,8 @@
             </Grid.ColumnDefinitions>
 
             <!-- ================= 侧栏（固定深色玻璃，浅色主题下也好看） ================= -->
-            <Border Grid.Column="0" Background="#A60B1222" BorderBrush="#26000000"
+            <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush2}"
                     BorderThickness="0,0,1,0">
-                <Border.Resources>
-                    <SolidColorBrush x:Key="TextBrush" Color="#E8EFFC" />
-                    <SolidColorBrush x:Key="SubTextBrush" Color="#8DA2C8" />
-                    <SolidColorBrush x:Key="HoverBrush" Color="#1A2846" />
-                    <SolidColorBrush x:Key="CardBrush" Color="#131D33" />
-                    <SolidColorBrush x:Key="CardHoverBrush" Color="#1C2B4C" />
-                    <SolidColorBrush x:Key="BorderBrush2" Color="#24365A" />
-                    <SolidColorBrush x:Key="PanelBrush" Color="#101A2E" />
-                </Border.Resources>
                 <Grid MouseLeftButtonDown="OnWindowDrag">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

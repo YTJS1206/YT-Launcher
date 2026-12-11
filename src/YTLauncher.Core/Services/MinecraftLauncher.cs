@@ -20,10 +20,10 @@ public sealed class LauncherSettings
     public string GameArgs { get; set; } = "";
     public bool AutoDownloadJava { get; set; } = true;
     public string AccentColor { get; set; } = "#1370F3";
-    public string ThemeMode { get; set; } = "dark";
+    public string ThemeMode { get; set; } = "light";
 
     /// <summary>设置结构版本，用来做一次性迁移。</summary>
-    public int SchemeVersion { get; set; } = 3;
+    public int SchemeVersion { get; set; } = 4;
     public string? BackgroundImagePath { get; set; }
     public string? CurseForgeApiKey { get; set; }
     public bool VerifyBeforeLaunch { get; set; } = true;
@@ -63,11 +63,18 @@ public sealed class LauncherSettings
                     loaded.SchemeVersion = 2;
                 }
 
-                // v3：新界面（极光玻璃 · 侧栏布局）默认用暗色，老用户一次性切过来
+                // v3：新界面曾短暂默认暗色
                 if (loaded.SchemeVersion < 3)
                 {
                     loaded.ThemeMode = "dark";
                     loaded.SchemeVersion = 3;
+                }
+
+                // v4：默认改回亮色（浅色玻璃界面），暗色仍可在设置里选
+                if (loaded.SchemeVersion < 4)
+                {
+                    loaded.ThemeMode = "light";
+                    loaded.SchemeVersion = 4;
                 }
 
                 return loaded;
