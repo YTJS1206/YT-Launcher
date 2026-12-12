@@ -13,9 +13,9 @@
     <Company>YTLauncher</Company>
     <Product>YT Launcher</Product>
     <Description>YT Launcher 引导程序</Description>
-    <Version>1.2.0</Version>
-    <FileVersion>1.2.0.0</FileVersion>
-    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <Version>1.3.0</Version>
+    <FileVersion>1.3.0.0</FileVersion>
+    <AssemblyVersion>1.3.0.0</AssemblyVersion>
     <ApplicationIcon>../src/YTLauncher.App/Assets/app.ico</ApplicationIcon>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

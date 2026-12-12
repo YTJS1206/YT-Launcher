@@ -12,11 +12,11 @@
     <ApplicationIcon>Assets/app.ico</ApplicationIcon>
     <!-- 允许在 Linux/macOS 上编译，Windows 上运行 -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Product>YT Launcher</Product>
     <Company>YTLauncher</Company>
     <Description>YT Launcher 我的世界启动器</Description>
-    <FileVersion>1.2.0.0</FileVersion>
+    <FileVersion>1.3.0.0</FileVersion>
     <AssemblyTitle>YT Launcher</AssemblyTitle>
     <!-- 只带英文资源，省掉一堆卫星程序集 -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

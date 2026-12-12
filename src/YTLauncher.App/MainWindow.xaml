@@ -5,7 +5,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="YT Launcher"
         Height="700" Width="1120"
-        MinHeight="600" MinWidth="1000"
+        MinHeight="560" MinWidth="960"
         Background="{DynamicResource BgBrush}"
         FontFamily="{StaticResource UiFont}"
         Icon="Assets/app.ico"
@@ -14,7 +14,6 @@
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
-        <!-- 导航图标 -->
         <Geometry x:Key="IconPlay">M8,5 L19,12 L8,19 Z</Geometry>
         <Geometry x:Key="IconDownload">M12,3.5 V15 M7,10.5 L12,15.5 L17,10.5 M4,20 H20</Geometry>
         <Geometry x:Key="IconInstance">M21,8 L12,3 L3,8 V16 L12,21 L21,16 Z M3,8 L12,13 L21,8 M12,13 V21</Geometry>
@@ -25,52 +24,22 @@
         <Geometry x:Key="IconWinClose">M3,3 L13,13 M13,3 L3,13</Geometry>
 
         <Style x:Key="WinButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-            <Setter Property="Width" Value="32" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="30" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="16"
-                                Background="{DynamicResource GlassSurfaceBrush}"
-                                BorderBrush="{DynamicResource GlassRimBrush}" BorderThickness="1.2"
-                                RenderTransformOrigin="0.5,0.5">
-                            <Border.RenderTransform>
-                                <ScaleTransform x:Name="Scale" />
-                            </Border.RenderTransform>
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5">
                             <Path Data="{TemplateBinding Tag}" Width="10" Height="10" Stretch="Uniform"
-                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Scale"
-                                                             Storyboard.TargetProperty="ScaleX" To="1.08"
-                                                             Duration="0:0:0.12" />
-                                            <DoubleAnimation Storyboard.TargetName="Scale"
-                                                             Storyboard.TargetProperty="ScaleY" To="1.08"
-                                                             Duration="0:0:0.12" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Scale"
-                                                             Storyboard.TargetProperty="ScaleX" To="1"
-                                                             Duration="0:0:0.12" />
-                                            <DoubleAnimation Storyboard.TargetName="Scale"
-                                                             Storyboard.TargetProperty="ScaleY" To="1"
-                                                             Duration="0:0:0.12" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
+                                <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -82,69 +51,16 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="16"
-                                Background="{DynamicResource GlassSurfaceBrush}"
-                                BorderBrush="{DynamicResource GlassRimBrush}" BorderThickness="1.2">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5">
                             <Path Data="{TemplateBinding Tag}" Width="10" Height="10" Stretch="Uniform"
-                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#E5484D" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFB3B8" />
                                 <Setter Property="Foreground" Value="White" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- 侧栏底部的文字链接 -->
-        <Style x:Key="LinkButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}" />
-            <Setter Property="FontSize" Value="10.5" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="6,8,0,0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="Transparent" Padding="0">
-                            <TextBlock x:Name="Txt" Text="{TemplateBinding Content}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       FontSize="{TemplateBinding FontSize}"
-                                       TextDecorations="None" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Txt" Property="TextDecorations" Value="Underline" />
-                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- 侧栏底部账号卡片 -->
-        <Style x:Key="AccountCardButton" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="14" Padding="12,10"
-                                Background="{DynamicResource GlassPanelBrush}"
-                                BorderBrush="{DynamicResource GlassRimBrush}" BorderThickness="1">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentLightBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -159,247 +75,55 @@
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
 
-    <Grid x:Name="RootGrid" Background="{DynamicResource BgBrush}" Opacity="1"
+    <Grid x:Name="RootGrid" Background="{DynamicResource BgBrush}"
           RenderOptions.ClearTypeHint="Enabled">
-        <Grid.Triggers>
-            <EventTrigger RoutedEvent="Loaded">
-                <BeginStoryboard>
-                    <Storyboard>
-                        <!-- 背景光斑慢慢漂移，像液体在流动 -->
-                        <DoubleAnimation Storyboard.TargetName="LiquidBlob1"
-                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                         From="-30" To="40" Duration="0:0:16" AutoReverse="True"
-                                         RepeatBehavior="Forever" />
-                        <DoubleAnimation Storyboard.TargetName="LiquidBlob1"
-                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
-                                         From="-20" To="50" Duration="0:0:19" AutoReverse="True"
-                                         RepeatBehavior="Forever" />
-                        <DoubleAnimation Storyboard.TargetName="LiquidBlob2"
-                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                         From="20" To="-50" Duration="0:0:21" AutoReverse="True"
-                                         RepeatBehavior="Forever" />
-                        <DoubleAnimation Storyboard.TargetName="LiquidBlob2"
-                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
-                                         From="10" To="-40" Duration="0:0:17" AutoReverse="True"
-                                         RepeatBehavior="Forever" />
-                        <DoubleAnimation Storyboard.TargetName="LiquidBlob3"
-                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                         From="0" To="120" Duration="0:0:24" AutoReverse="True"
-                                         RepeatBehavior="Forever" />
-                        <DoubleAnimation Storyboard.TargetName="LiquidBlob1"
-                                         Storyboard.TargetProperty="Opacity"
-                                         From="0.35" To="0.6" Duration="0:0:11" AutoReverse="True"
-                                         RepeatBehavior="Forever" />
-                        <DoubleAnimation Storyboard.TargetName="LiquidBlob2"
-                                         Storyboard.TargetProperty="Opacity"
-                                         From="0.28" To="0.5" Duration="0:0:13" AutoReverse="True"
-                                         RepeatBehavior="Forever" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-                        <DoubleAnimation Storyboard.TargetName="LiquidGlow"
-                                         Storyboard.TargetProperty="Opacity" From="0.5" To="0.9"
-                                         Duration="0:0:9" AutoReverse="True" RepeatBehavior="Forever" />
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
-        </Grid.Triggers>
-        <!-- ================= 背景：壁纸 + 渐变遮罩 + 极光光斑 ================= -->
-        <Grid x:Name="BackdropLayer" ClipToBounds="True" IsHitTestVisible="False">
-            <!-- 默认液态背景：紫蓝青流动渐变（没有自定义背景时显示） -->
-            <Rectangle Fill="{DynamicResource BackdropBrush}"
-                       Visibility="{Binding HasBackground, Converter={StaticResource InverseBoolToVis}}" />
-            <!-- 玩家在设置里选的背景图（内置背景或本地图片） -->
-            <Image Source="{Binding BackgroundImageSource}" Stretch="UniformToFill" Opacity="0.9"
-                   RenderOptions.BitmapScalingMode="HighQuality"
-                   Visibility="{Binding HasBackground, Converter={StaticResource BoolToVis}}">
-                <Image.Effect>
-                    <BlurEffect Radius="2" RenderingBias="Performance" />
-                </Image.Effect>
-            </Image>
-            <Rectangle Fill="{DynamicResource WindowOverlayBrush}" />
-            <Ellipse x:Name="LiquidBlob1" Width="640" Height="640" HorizontalAlignment="Left" VerticalAlignment="Top"
-                     Margin="-220,-280,0,0" Opacity="0.45" Fill="#F5F3FF">
-                <Ellipse.RenderTransform>
-                    <TranslateTransform />
-                </Ellipse.RenderTransform>
-                <Ellipse.Effect>
-                    <BlurEffect Radius="150" />
-                </Ellipse.Effect>
-            </Ellipse>
-            <Ellipse x:Name="LiquidBlob2" Width="520" Height="520" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                     Margin="0,0,-160,-200" Opacity="0.35" Fill="#E0F2FE">
-                <Ellipse.RenderTransform>
-                    <TranslateTransform />
-                </Ellipse.RenderTransform>
-                <Ellipse.Effect>
-                    <BlurEffect Radius="150" />
-                </Ellipse.Effect>
-            </Ellipse>
-            <Ellipse x:Name="LiquidBlob3" Width="380" Height="380" HorizontalAlignment="Center" VerticalAlignment="Center"
-                     Margin="120,-40,0,0" Opacity="0.22" Fill="White">
-                <Ellipse.RenderTransform>
-                    <TranslateTransform />
-                </Ellipse.RenderTransform>
-                <Ellipse.Effect>
-                    <BlurEffect Radius="120" />
-                </Ellipse.Effect>
-            </Ellipse>
-        </Grid>
-
-        <Grid>
+        <!-- ================= 标题栏（PCL 风格蓝色） ================= -->
+        <Grid Grid.Row="0" Background="{DynamicResource AccentBrush}" MouseLeftButtonDown="OnWindowDrag">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="238" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- ================= 侧栏（固定深色玻璃，浅色主题下也好看） ================= -->
-            <Border Grid.Column="0" Background="{DynamicResource SidebarGlassBrush}" BorderBrush="{DynamicResource GlassBorderBrush}"
-                    BorderThickness="0,0,1,0">
-                <Grid MouseLeftButtonDown="OnWindowDrag">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,18,0">
+                <Image Source="Assets/logo-ytl-96.png" Width="26" Height="26"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock Text="YT Launcher" Foreground="White" FontSize="15" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="8,0,0,0" />
+            </StackPanel>
 
-                <!-- Logo -->
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="22,26,16,26" VerticalAlignment="Center">
-                    <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}"
-                            BorderBrush="{DynamicResource AccentLightBrush}" BorderThickness="1">
-                        <Image Source="Assets/logo-ytl-96.png" Width="28" Height="28"
-                               RenderOptions.BitmapScalingMode="HighQuality" />
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" Margin="11,0,0,0">
-                        <TextBlock Text="YT Launcher" FontSize="16" FontWeight="Bold"
-                                   FontFamily="{StaticResource UiFontDisplay}" />
-                        <TextBlock Text="我的世界启动器" FontSize="10.5"
-                                   Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
-                    </StackPanel>
-                </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <RadioButton Content="启动" Style="{StaticResource TitleNav}" Tag="{StaticResource IconPlay}"
+                             IsChecked="{Binding IsHomePage, Mode=OneWay}" Click="OnNavHome" />
+                <RadioButton Content="下载" Style="{StaticResource TitleNav}" Tag="{StaticResource IconDownload}"
+                             IsChecked="{Binding IsDownloadPage, Mode=OneWay}" Click="OnNavDownload" />
+                <RadioButton Content="实例" Style="{StaticResource TitleNav}" Tag="{StaticResource IconInstance}"
+                             IsChecked="{Binding IsInstancesPage, Mode=OneWay}" Click="OnNavInstances" />
+                <RadioButton Content="工具" Style="{StaticResource TitleNav}" Tag="{StaticResource IconTools}"
+                             IsChecked="{Binding IsToolsPage, Mode=OneWay}" Click="OnNavTools" />
+                <RadioButton Content="设置" Style="{StaticResource TitleNav}" Tag="{StaticResource IconSettings}"
+                             IsChecked="{Binding IsSettingsPage, Mode=OneWay}" Click="OnNavSettings" />
+            </StackPanel>
 
-                <!-- 导航 -->
-                <StackPanel Grid.Row="1" Margin="14,0">
-                    <TextBlock Text="导航" Style="{StaticResource NavGroupLabel}" Margin="14,0,0,8" />
-                    <RadioButton Content="启动" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconPlay}"
-                                 IsChecked="{Binding IsHomePage, Mode=OneWay}" Click="OnNavHome" />
-                    <RadioButton Content="下载" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconDownload}"
-                                 IsChecked="{Binding IsDownloadPage, Mode=OneWay}" Click="OnNavDownload" />
-                    <RadioButton Content="实例" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconInstance}"
-                                 IsChecked="{Binding IsInstancesPage, Mode=OneWay}" Click="OnNavInstances" />
-                    <RadioButton Content="工具" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconTools}"
-                                 IsChecked="{Binding IsToolsPage, Mode=OneWay}" Click="OnNavTools" />
-                    <RadioButton Content="设置" Style="{StaticResource SideNavItem}" Tag="{StaticResource IconSettings}"
-                                 IsChecked="{Binding IsSettingsPage, Mode=OneWay}" Click="OnNavSettings" />
-
-                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="14,16,14,12" Opacity="0.7" />
-                    <TextBlock Text="提示" Style="{StaticResource NavGroupLabel}" Margin="14,0,0,4" />
-                    <TextBlock Text="把整合包/压缩包拖进窗口即可导入"
-                               Foreground="{DynamicResource SubTextBrush}" FontSize="11" TextWrapping="Wrap"
-                               Margin="14,0,14,0" />
-                </StackPanel>
-
-                <!-- 底部账号 -->
-                <StackPanel Grid.Row="2" Margin="14,10,14,18">
-                    <Button Style="{StaticResource AccountCardButton}" Click="OnTitleAccountClick"
-                            ToolTip="账号：点击登录或切换">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="17"
-                                    Background="{DynamicResource GlassSurfaceBrush}"
-                                    BorderBrush="{DynamicResource GlassRimBrush}" BorderThickness="1.2">
-                                <TextBlock Text="{Binding AccountInitial}" FontSize="13" FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
-                                <TextBlock Text="{Binding AccountName}" FontSize="12.5" FontWeight="SemiBold"
-                                           TextTrimming="CharacterEllipsis" MaxWidth="120" />
-                                <TextBlock Text="点击登录 / 切换账号" FontSize="10"
-                                           Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <Path Grid.Column="2" Data="M 0 0 L 4 4.5 L 8 0"
-                                  Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.4"
-                                  VerticalAlignment="Center" Margin="4,0,2,0" />
-                        </Grid>
-                    </Button>
-                    <TextBlock Text="{Binding AppVersion}" FontSize="10.5"
-                               Foreground="{DynamicResource SubTextBrush}" Margin="6,8,0,0" />
-                    <StackPanel Orientation="Horizontal">
-                        <Button Content="许可与版权声明" Style="{StaticResource LinkButton}" Click="OnLicenseClick" />
-                        <Button Content="项目主页" Style="{StaticResource LinkButton}" Click="OnOpenHomepageClick" />
-                    </StackPanel>
-                </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- ================= 内容区 ================= -->
-            <Grid Grid.Column="1">
-                <!-- 无边框窗口拖动条（浮在卡片上方，窗口按钮层级更高） -->
-                <Border Height="40" VerticalAlignment="Top" Background="Transparent"
-                        Panel.ZIndex="5" MouseLeftButtonDown="OnWindowDrag" />
-
-                <!-- 页面卡片背后的强调色光晕（液体玻璃的彩色折射感） -->
-                <Border x:Name="LiquidGlow" Margin="16,16,20,20" CornerRadius="24" IsHitTestVisible="False">
-                    <Border.Background>
-                        <SolidColorBrush Color="#4D8FB8FF" />
-                    </Border.Background>
-                    <Border.Effect>
-                        <BlurEffect Radius="46" RenderingBias="Performance" />
-                    </Border.Effect>
-                </Border>
-
-                <!-- 卡片投影（独立层，避免 Effect 作用到文字上导致发虚） -->
-                <Border Margin="12,12,16,16" CornerRadius="20" IsHitTestVisible="False"
-                        Background="#4D05070E">
-                    <Border.Effect>
-                        <BlurEffect Radius="24" RenderingBias="Performance" />
-                    </Border.Effect>
-                </Border>
-
-                <!-- 页面卡片 -->
-                <Border x:Name="ContentCard" Margin="12,12,16,16"
-                        Background="{DynamicResource GlassPanelBrush}"
-                        BorderBrush="{DynamicResource GlassRimBrush}" BorderThickness="1.4" CornerRadius="20">
-                    <Grid ClipToBounds="True">
-                        <!-- 顶部反光线 -->
-                        <Border Height="1.5" VerticalAlignment="Top" Margin="18,0" CornerRadius="1"
-                                IsHitTestVisible="False">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#00FFFFFF" Offset="0" />
-                                    <GradientStop Color="#E6FFFFFF" Offset="0.5" />
-                                    <GradientStop Color="#00FFFFFF" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
-                        <!-- 玻璃折射彩边：左上偏蓝、右下偏紫 -->
-                        <Border BorderThickness="1.4" CornerRadius="20" IsHitTestVisible="False">
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#66A5B4FC" Offset="0" />
-                                    <GradientStop Color="#00FFFFFF" Offset="0.42" />
-                                    <GradientStop Color="#66E9D5FF" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
-                        </Border>
-                        <Grid x:Name="PageHost" Margin="26,22,26,20" ClipToBounds="True" />
-                    </Grid>
-                </Border>
-
-                <!-- 窗口按钮 -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
-                            VerticalAlignment="Top" Margin="0,18,26,0" Panel.ZIndex="10">
-                    <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMin}"
-                            Click="OnMinimizeClick" ToolTip="最小化" />
-                    <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMax}"
-                            Click="OnMaximizeClick" ToolTip="最大化" />
-                    <Button Style="{StaticResource WinCloseButton}" Tag="{StaticResource IconWinClose}"
-                            Click="OnCloseClick" ToolTip="关闭" />
-                </StackPanel>
-            </Grid>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMin}"
+                        Click="OnMinimizeClick" ToolTip="最小化" />
+                <Button Style="{StaticResource WinButton}" Tag="{StaticResource IconWinMax}"
+                        Click="OnMaximizeClick" ToolTip="最大化" />
+                <Button Style="{StaticResource WinCloseButton}" Tag="{StaticResource IconWinClose}"
+                        Click="OnCloseClick" ToolTip="关闭" />
+            </StackPanel>
         </Grid>
+
+        <!-- ================= 内容区 ================= -->
+        <Border Grid.Row="1" Background="{DynamicResource PanelBrush}">
+            <Grid x:Name="PageHost" Margin="20,16,20,16" ClipToBounds="True"
+                  RenderOptions.ClearTypeHint="Enabled" />
+        </Border>
     </Grid>
 </Window>
